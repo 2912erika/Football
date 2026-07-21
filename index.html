@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lịch Đá - ASEAN Cup 2026 · Ngoại Hạng Anh · Serie A · La Liga · Ronaldo</title>
+<title>Lịch Đá — ASEAN Cup 2026 · Ngoại Hạng Anh · Serie A · La Liga · Ronaldo</title>
 <meta name="description" content="Bảng giờ thi đấu ASEAN Cup 2026, Ngoại Hạng Anh, Serie A, La Liga và lịch riêng của Cristiano Ronaldo. Giờ Việt Nam (GMT+7).">
 <meta name="theme-color" content="#0e1620" id="metaTheme">
 
@@ -47,6 +47,7 @@ html[data-league="asean"]  { --accent:#2f7cf6; }
 html[data-league="epl"]    { --accent:#b14bf4; }
 html[data-league="seriea"] { --accent:#2e86ff; }
 html[data-league="laliga"] { --accent:#ff5c3b; }
+html[data-league="nations"]{ --accent:#19c39a; }
 html[data-league="cr7"]    { --accent:#f2c230; }
 
 /* ============================================================
@@ -77,6 +78,7 @@ html[data-theme="light"][data-league="asean"]  { --accent:#0b57d0; }
 html[data-theme="light"][data-league="epl"]    { --accent:#7b2ff2; }
 html[data-theme="light"][data-league="seriea"] { --accent:#0a5fd6; }
 html[data-theme="light"][data-league="laliga"] { --accent:#d93a1e; }
+html[data-theme="light"][data-league="nations"]{ --accent:#0b8f6e; }
 html[data-theme="light"][data-league="cr7"]    { --accent:#a97c06; }
 
 *{ box-sizing:border-box; }
@@ -522,6 +524,8 @@ const LEAGUES = {
   epl:    { id:'4328',  tab:'Ngoại hạng Anh', name:'Ngoại Hạng Anh', rounds:38, seasons:['2026-2027','2025-2026'] },
   seriea: { id:'4332',  tab:'Serie A',      name:'Serie A',        rounds:38, seasons:['2026-2027','2025-2026'] },
   laliga: { id:'4335',  tab:'La Liga',      name:'La Liga',        rounds:38, seasons:['2026-2027','2025-2026'] },
+  nations:{ id:'4490',  tab:'Nations League', name:'UEFA Nations League', rounds:6, roundWord:'LƯỢT',
+            seasons:['2026-2027','2024-2025'] },
   cr7:    { id:'4668',  tab:'Ronaldo',      name:'Ronaldo · Al-Nassr', rounds:34, seasons:['2026-2027','2025-2026'],
             focusTeam:'Al-Nassr', focusTeamId:'136022' }
 };
@@ -934,6 +938,7 @@ function renderControls() {
   }
 
   const isFocus = !!cfg.focusTeam;
+  const rw = cfg.roundWord || 'VÒNG';
 
   if (!isFocus) {
     const prev = el('button', 'ctrl-btn', '◀');
@@ -946,7 +951,7 @@ function renderControls() {
     const sel = el('select', 'ctrl-sel');
     sel.setAttribute('aria-label', 'Chọn vòng đấu');
     for (let i = 1; i <= cfg.rounds; i++) {
-      const o = el('option', null, 'VÒNG ' + pad2(i));
+      const o = el('option', null, rw + ' ' + pad2(i));
       o.value = i;
       if (i === state.round) o.selected = true;
       sel.appendChild(o);
@@ -961,7 +966,7 @@ function renderControls() {
     next.onclick = () => { state.round++; showRound(); };
     c.appendChild(next);
 
-    const now = el('button', 'ctrl-now', 'Vòng hiện tại');
+    const now = el('button', 'ctrl-now', rw === 'VÒNG' ? 'Vòng hiện tại' : 'Lượt hiện tại');
     now.type = 'button';
     now.onclick = async () => { state.round = await currentRound(state.key, state.season); renderControls(); showRound(); };
     c.appendChild(now);
@@ -1151,20 +1156,22 @@ function showAsean() {
 async function showRound() {
   const token = ++state.token;
   const cfg = LEAGUES[state.key];
+  const rw = (cfg.roundWord || 'VÒNG').toLowerCase();
+  const Rw = rw.charAt(0).toUpperCase() + rw.slice(1);
   renderControls();
   showSkeleton();
   try {
     const evs = await getRound(cfg, state.season, state.round);
     if (token !== state.token) return;
     if (!evs.length) {
-      showNotice('Vòng ' + state.round + ' chưa có dữ liệu',
-        `Mùa ${state.season} của ${cfg.name} chưa cập nhật vòng này. Thử vòng khác hoặc đổi mùa ở góc phải.`);
+      showNotice(`${Rw} ${state.round} chưa có dữ liệu`,
+        `Mùa ${state.season} của ${cfg.name} chưa cập nhật ${rw} này. Thử ${rw} khác hoặc đổi mùa ở góc phải.`);
       return;
     }
     renderMatches([...evs].sort(byKick), null);
   } catch (e) {
     if (token !== state.token) return;
-    showNotice('Không tải được vòng ' + state.round,
+    showNotice(`Không tải được ${rw} ${state.round}`,
       'Kiểm tra kết nối mạng rồi bấm Tải lại. Nếu vẫn lỗi, TheSportsDB có thể đang giới hạn truy cập.',
       showRound);
   }
