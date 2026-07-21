@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-league="asean">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lịch Đá - ASEAN Cup 2026 · Ngoại Hạng Anh · Serie A · La Liga · Ronaldo</title>
+<meta name="description" content="Bảng giờ thi đấu ASEAN Cup 2026, Ngoại Hạng Anh, Serie A, La Liga và lịch riêng của Cristiano Ronaldo. Giờ Việt Nam (GMT+7).">
+<meta name="theme-color" content="#0e1620" id="metaTheme">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   TOKENS — chủ đề TỐI (mặc định): bảng giờ sân bay
+   ============================================================ */
+:root{
+  --board:      #0e1620;
+  --board-2:    #141f2b;
+  --board-3:    #1a2836;
+  --rule:       #223143;
+  --ink:        #e8eef4;
+  --ink-dim:    #8a9bac;
+  --ink-faint:  #56697c;
+  --flip:       #f2c230;
+  --flip-bg:    #0a1119;
+  --flip-line:  rgba(0,0,0,.55);
+  --live:       #3ed37e;
+  --off:        #e06c5b;
+  --hover:      rgba(255,255,255,.028);
+  --glow:       rgba(255,255,255,.055);
+  --shadow:     none;
+
+  --accent:     #2f7cf6;
+  --accent-ink: #0e1620;
+
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body:    "Be Vietnam Pro", system-ui, sans-serif;
+  --f-mono:    "IBM Plex Mono", ui-monospace, monospace;
+
+  --pad: clamp(14px, 4vw, 28px);
+  --maxw: 940px;
+  color-scheme: dark;
+}
+html[data-league="asean"]  { --accent:#2f7cf6; }
+html[data-league="epl"]    { --accent:#b14bf4; }
+html[data-league="seriea"] { --accent:#2e86ff; }
+html[data-league="laliga"] { --accent:#ff5c3b; }
+html[data-league="cr7"]    { --accent:#f2c230; }
+
+/* ============================================================
+   TOKENS — chủ đề SÁNG: trắng + xanh dương
+   ============================================================ */
+html[data-theme="light"]{
+  --board:      #ffffff;
+  --board-2:    #f1f6fd;
+  --board-3:    #e2edfb;
+  --rule:       #cfe0f4;
+  --ink:        #0a2540;
+  --ink-dim:    #4a6a92;
+  --ink-faint:  #8098b8;
+  --flip:       #0b57d0;
+  --flip-bg:    #eef4fe;
+  --flip-line:  rgba(11,87,208,.16);
+  --live:       #0b8f4d;
+  --off:        #c9402f;
+  --hover:      rgba(11,87,208,.05);
+  --glow:       rgba(11,87,208,.11);
+  --shadow:     0 1px 2px rgba(10,37,64,.05);
+
+  --accent:     #0b57d0;
+  --accent-ink: #ffffff;
+  color-scheme: light;
+}
+html[data-theme="light"][data-league="asean"]  { --accent:#0b57d0; }
+html[data-theme="light"][data-league="epl"]    { --accent:#7b2ff2; }
+html[data-theme="light"][data-league="seriea"] { --accent:#0a5fd6; }
+html[data-theme="light"][data-league="laliga"] { --accent:#d93a1e; }
+html[data-theme="light"][data-league="cr7"]    { --accent:#a97c06; }
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background:var(--board);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1200px 500px at 50% -280px, var(--glow), transparent 70%);
+  background-repeat:no-repeat;
+  min-height:100dvh;
+  transition:background-color .25s ease, color .25s ease;
+}
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+img{ display:block; }
+
+.wrap{ max-width:var(--maxw); margin:0 auto; padding:0 var(--pad) 64px; }
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.masthead{ padding:26px 0 16px; display:flex; align-items:flex-start; gap:14px; }
+.masthead .mh-txt{ flex:1 1 auto; min-width:0; }
+.masthead h1{
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:clamp(36px, 10vw, 64px);
+  letter-spacing:.055em;
+  text-transform:uppercase;
+  line-height:.92;
+  margin:0;
+}
+.masthead h1 em{ font-style:normal; color:var(--accent); transition:color .3s ease; }
+.masthead .sub{
+  font-family:var(--f-mono);
+  font-size:11.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-top:9px;
+}
+.masthead .sub b{ color:var(--flip); font-weight:500; }
+
+.themebtn{
+  appearance:none; cursor:pointer; flex:none;
+  background:var(--board-2); color:var(--ink);
+  border:1px solid var(--rule); border-radius:999px;
+  height:38px; padding:0 15px; margin-top:6px;
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--f-mono); font-size:11px; letter-spacing:.11em; text-transform:uppercase;
+  box-shadow:var(--shadow);
+  transition:background .15s ease, border-color .15s ease;
+}
+.themebtn:hover{ background:var(--board-3); border-color:var(--ink-faint); }
+.themebtn .ic{ font-size:14px; line-height:1; }
+
+/* ============================================================
+   TABS
+   ============================================================ */
+.tabs{
+  display:flex; gap:2px;
+  overflow-x:auto; scrollbar-width:none;
+  border-bottom:1px solid var(--rule);
+  margin-bottom:20px;
+}
+.tabs::-webkit-scrollbar{ display:none; }
+.tab{
+  appearance:none; background:none; border:0; cursor:pointer;
+  font-family:var(--f-display);
+  font-size:clamp(15px,4vw,18px);
+  font-weight:600; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-faint);
+  padding:12px 15px 11px;
+  white-space:nowrap;
+  border-bottom:3px solid transparent;
+  transition:color .18s ease, border-color .18s ease;
+}
+.tab:hover{ color:var(--ink-dim); }
+.tab[aria-selected="true"]{ color:var(--ink); border-bottom-color:var(--accent); }
+
+/* ============================================================
+   SIGNATURE — bảng lật trận kế tiếp
+   ============================================================ */
+.nextpanel{
+  border:1px solid var(--rule);
+  border-radius:4px;
+  background:var(--board-2);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  margin-bottom:22px;
+}
+.np-top{
+  display:flex; align-items:center; gap:9px;
+  padding:9px 14px;
+  border-bottom:1px solid var(--rule);
+  background:var(--hover);
+  font-family:var(--f-mono);
+  font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-faint);
+}
+.np-top .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
+.np-top .np-comp{ margin-left:auto; text-align:right; }
+
+.np-body{ padding:16px 14px 18px; background:var(--board); }
+.np-teams{
+  display:flex; align-items:center; justify-content:center;
+  gap:clamp(8px,3vw,20px);
+  font-family:var(--f-display);
+  font-size:clamp(19px,5.6vw,30px);
+  font-weight:600; letter-spacing:.02em;
+  text-align:center;
+}
+.np-teams .side{ flex:1 1 0; min-width:0; display:flex; align-items:center; gap:9px; }
+.np-teams .side.home{ justify-content:flex-end; }
+.np-teams .side.away{ justify-content:flex-start; }
+.np-teams .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.np-teams img{ width:34px; height:34px; object-fit:contain; flex:none; }
+img.fl{ flex:none; height:auto; border-radius:2px; box-shadow:0 0 0 1px var(--rule); }
+span.fl{ flex:none; line-height:1; }
+.np-teams img.fl{ width:38px; border-radius:3px; }
+.np-teams span.fl{ font-size:28px; }
+.np-teams .vs{ font-family:var(--f-mono); font-size:12px; color:var(--ink-faint); flex:none; letter-spacing:.1em; }
+
+.np-when{
+  text-align:center;
+  font-family:var(--f-mono);
+  font-size:12px; color:var(--ink-dim);
+  margin-top:9px;
+}
+
+.flipclock{
+  display:flex; justify-content:center; gap:clamp(5px,2vw,9px);
+  margin-top:15px;
+  perspective:600px;
+}
+.fc-cell{ text-align:center; min-width:clamp(52px,15vw,72px); }
+.fc-num{
+  display:block;
+  font-family:var(--f-mono); font-weight:600;
+  font-size:clamp(26px,8vw,40px);
+  line-height:1.15;
+  color:var(--flip);
+  background:var(--flip-bg);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  padding:6px 0 7px;
+  position:relative;
+  transform-origin:center center;
+  font-variant-numeric:tabular-nums;
+}
+.fc-num::after{
+  content:""; position:absolute; left:0; right:0; top:50%;
+  border-top:1px solid var(--flip-line);
+}
+.fc-num.turn{ animation:flip .34s ease; }
+@keyframes flip{
+  0%{ transform:rotateX(0deg); }
+  45%{ transform:rotateX(-78deg); }
+  100%{ transform:rotateX(0deg); }
+}
+.fc-lab{
+  display:block; margin-top:6px;
+  font-family:var(--f-mono); font-size:9.5px;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint);
+}
+.np-live{
+  text-align:center; margin-top:15px;
+  font-family:var(--f-display); font-size:24px; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--live);
+}
+.np-empty{
+  text-align:center; color:var(--ink-faint);
+  font-family:var(--f-mono); font-size:12px; padding:8px 0 4px;
+}
+
+/* ============================================================
+   THANH ĐIỀU KHIỂN
+   ============================================================ */
+.controls{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:11px 0 13px;
+  border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+  margin-bottom:4px;
+}
+.controls:empty{ display:none; }
+.ctrl-btn{
+  appearance:none; cursor:pointer;
+  background:var(--board-2); color:var(--ink);
+  border:1px solid var(--rule); border-radius:3px;
+  font-family:var(--f-mono); font-size:13px;
+  width:34px; height:34px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:background .15s ease, border-color .15s ease;
+}
+.ctrl-btn:hover:not(:disabled){ background:var(--board-3); border-color:var(--ink-faint); }
+.ctrl-btn:disabled{ opacity:.32; cursor:not-allowed; }
+.ctrl-sel{
+  appearance:none; cursor:pointer;
+  background:var(--board-2); color:var(--ink);
+  border:1px solid var(--rule); border-radius:3px;
+  font-family:var(--f-mono); font-size:12.5px; letter-spacing:.06em;
+  height:34px; padding:0 26px 0 10px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink-faint) 50%),linear-gradient(135deg,var(--ink-faint) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 15px, calc(100% - 9px) 15px;
+  background-size:5px 5px, 5px 5px;
+  background-repeat:no-repeat;
+}
+.ctrl-now{
+  appearance:none; cursor:pointer;
+  background:transparent; color:var(--accent);
+  border:1px solid currentColor; border-radius:3px;
+  font-family:var(--f-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  height:34px; padding:0 11px;
+  transition:background .15s ease;
+}
+.ctrl-now:hover{ background:var(--hover); }
+.ctrl-spacer{ flex:1 1 auto; }
+
+.chip{
+  appearance:none; cursor:pointer;
+  background:var(--board-2); color:var(--ink-dim);
+  border:1px solid var(--rule); border-radius:999px;
+  height:34px; padding:0 14px;
+  font-family:var(--f-mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.chip:hover{ color:var(--ink); }
+.chip[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+/* ============================================================
+   BẢNG ĐẤU (ASEAN Cup)
+   ============================================================ */
+.groups{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+.gcard{
+  border:1px solid var(--rule); border-radius:4px;
+  background:var(--board-2); box-shadow:var(--shadow);
+  padding:13px 14px;
+}
+.gcard h3{
+  font-family:var(--f-display); font-size:14px; font-weight:600;
+  letter-spacing:.15em; text-transform:uppercase;
+  margin:0 0 10px; color:var(--accent);
+}
+.gcard ul{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:7px 14px; }
+.gcard li{ display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--ink-dim); }
+.gcard li img.fl{ width:20px; }
+.gcard li span.fl{ font-size:16px; line-height:1; }
+.gcard li.me{ color:var(--flip); font-weight:600; }
+
+/* ============================================================
+   DANH SÁCH TRẬN
+   ============================================================ */
+.daygroup{ margin-top:22px; }
+.dayhead{
+  display:flex; align-items:baseline; gap:10px;
+  font-family:var(--f-display);
+  font-size:15px; font-weight:600; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--ink-dim);
+  padding-bottom:7px; margin-bottom:2px;
+  border-bottom:1px solid var(--rule);
+}
+.dayhead .today{
+  font-family:var(--f-mono); font-size:9.5px; letter-spacing:.12em;
+  color:var(--accent-ink); background:var(--accent);
+  padding:2px 6px; border-radius:2px;
+}
+
+.match{
+  display:grid;
+  grid-template-columns:58px 1fr auto;
+  gap:10px;
+  align-items:center;
+  padding:12px 10px;
+  border-bottom:1px solid var(--rule);
+  transition:background .14s ease;
+}
+.match:hover{ background:var(--hover); }
+.m-time{
+  font-family:var(--f-mono); font-size:16px; font-weight:500;
+  color:var(--ink); font-variant-numeric:tabular-nums;
+}
+.m-time.tbd{ font-size:10.5px; color:var(--ink-faint); letter-spacing:.08em; }
+
+.m-mid{ min-width:0; }
+.m-line{
+  display:grid;
+  grid-template-columns:1fr 62px 1fr;
+  gap:8px; align-items:center;
+}
+.m-team{ display:flex; align-items:center; gap:8px; min-width:0; font-size:14.5px; }
+.m-team.h{ justify-content:flex-end; text-align:right; }
+.m-team.a{ justify-content:flex-start; text-align:left; }
+.m-team .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m-team img{ width:21px; height:21px; object-fit:contain; flex:none; }
+.m-team img.fl{ width:22px; }
+.m-team span.fl{ font-size:17px; }
+.m-team.me .nm{ color:var(--flip); font-weight:600; }
+
+.m-score{
+  font-family:var(--f-mono); font-weight:600; font-size:16px;
+  text-align:center; letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+  background:var(--board-2); border:1px solid var(--rule); border-radius:3px;
+  padding:3px 0;
+}
+.m-score.pending{ color:var(--ink-faint); font-weight:400; }
+.m-venue{
+  font-family:var(--f-mono); font-size:10.5px; color:var(--ink-faint);
+  margin-top:5px; text-align:center;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.m-tag{
+  display:inline-block; margin-right:6px;
+  font-size:9px; letter-spacing:.1em; font-weight:500;
+  padding:1px 5px; border-radius:2px;
+  background:var(--accent); color:var(--accent-ink);
+}
+.m-status{
+  font-family:var(--f-mono); font-size:9.5px; letter-spacing:.11em; text-transform:uppercase;
+  padding:3px 7px; border-radius:2px; white-space:nowrap;
+  border:1px solid var(--rule); color:var(--ink-faint);
+}
+.m-status.live{ color:var(--live); border-color:var(--live); }
+.m-status.done{ color:var(--ink-dim); }
+.m-status.off{ color:var(--off); border-color:var(--off); }
+
+/* ============================================================
+   TRẠNG THÁI
+   ============================================================ */
+.notice{
+  border:1px solid var(--rule); border-left:3px solid var(--accent);
+  border-radius:3px; background:var(--board-2);
+  padding:14px 16px; margin-top:20px;
+  font-size:14px; color:var(--ink-dim);
+}
+.notice b{
+  color:var(--ink); font-weight:600; display:block; margin-bottom:3px;
+  font-family:var(--f-display); letter-spacing:.04em; font-size:16px; text-transform:uppercase;
+}
+.notice button{
+  appearance:none; cursor:pointer; margin-top:10px;
+  background:var(--accent); color:var(--accent-ink);
+  border:0; border-radius:3px; padding:7px 14px;
+  font-family:var(--f-mono); font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; font-weight:500;
+}
+
+.skeleton{ padding:6px 0; }
+.sk-row{
+  height:46px; margin-bottom:8px; border-radius:3px;
+  background:linear-gradient(90deg, var(--board-2) 25%, var(--board-3) 50%, var(--board-2) 75%);
+  background-size:400% 100%;
+  animation:shimmer 1.4s linear infinite;
+}
+@keyframes shimmer{ to{ background-position:-140% 0; } }
+
+.progress{
+  font-family:var(--f-mono); font-size:11px; letter-spacing:.1em;
+  color:var(--ink-faint); text-transform:uppercase;
+  display:flex; align-items:center; gap:10px; padding:14px 0 4px;
+}
+.progress .bar{ flex:1; height:2px; background:var(--rule); position:relative; overflow:hidden; border-radius:2px; }
+.progress .bar i{ position:absolute; inset:0 auto 0 0; background:var(--accent); width:0; transition:width .3s ease; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.foot{
+  margin-top:38px; padding-top:16px;
+  border-top:1px solid var(--rule);
+  font-family:var(--f-mono); font-size:10.5px; letter-spacing:.06em;
+  color:var(--ink-faint); line-height:1.9;
+}
+.foot a{ color:var(--ink-dim); }
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+@media (max-width:560px){
+  .masthead{ gap:10px; }
+  .themebtn{ padding:0 12px; }
+  .themebtn .lb{ display:none; }
+  .groups{ grid-template-columns:1fr; }
+  .match{ grid-template-columns:48px 1fr; row-gap:7px; padding:11px 4px; }
+  .m-status{ grid-column:2; justify-self:end; }
+  .m-line{ grid-template-columns:1fr 54px 1fr; gap:5px; }
+  .m-team{ font-size:13px; }
+  .m-team img{ width:18px; height:18px; }
+  .m-team img.fl{ width:19px; }
+  .m-team span.fl{ font-size:15px; }
+  .m-time{ font-size:15px; }
+  .np-teams img{ width:26px; height:26px; }
+  .np-teams img.fl{ width:30px; height:auto; }
+  .np-teams span.fl{ font-size:23px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="mh-txt">
+      <h1>Lịch <em>Đá</em></h1>
+      <div class="sub">Giờ Việt Nam <b>GMT+7</b></div>
+    </div>
+    <button class="themebtn" id="themebtn" type="button">
+      <span class="ic" id="themeIcon">☀</span><span class="lb" id="themeLabel">Sáng</span>
+    </button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Chọn giải đấu" id="tabs"></nav>
+
+  <section class="nextpanel" id="nextpanel" aria-label="Trận kế tiếp"></section>
+
+  <div class="controls" id="controls"></div>
+
+  <main id="fixtures" aria-live="polite"></main>
+
+  <footer class="foot">
+    ASEAN Cup 2026: lịch cố định theo công bố của ban tổ chức.<br>
+    Các giải còn lại lấy từ <a href="https://www.thesportsdb.com" target="_blank" rel="noopener">TheSportsDB</a> (free API).<br>
+    Mọi giờ đều là giờ Việt Nam (GMT+7). Lịch có thể thay đổi theo sắp xếp của ban tổ chức.
+  </footer>
+
+</div>
+
+<script>
+/* ================================================================
+   CẤU HÌNH GIẢI ĐẤU  (đổi thứ tự tab = đổi thứ tự khai báo ở đây)
+   ================================================================ */
+const API = 'https://www.thesportsdb.com/api/v1/json/123';
+const TZ  = 'Asia/Ho_Chi_Minh';
+
+const LEAGUES = {
+  asean:  { id:'asean', tab:'ASEAN Cup',    name:'ASEAN Cup 2026', mode:'static', focusTeam:'Việt Nam' },
+  epl:    { id:'4328',  tab:'Ngoại hạng Anh', name:'Ngoại Hạng Anh', rounds:38, seasons:['2026-2027','2025-2026'] },
+  seriea: { id:'4332',  tab:'Serie A',      name:'Serie A',        rounds:38, seasons:['2026-2027','2025-2026'] },
+  laliga: { id:'4335',  tab:'La Liga',      name:'La Liga',        rounds:38, seasons:['2026-2027','2025-2026'] },
+  cr7:    { id:'4668',  tab:'Ronaldo',      name:'Ronaldo · Al-Nassr', rounds:34, seasons:['2026-2027','2025-2026'],
+            focusTeam:'Al-Nassr', focusTeamId:'136022' }
+};
+
+/* ================================================================
+   DỮ LIỆU ASEAN CUP 2026 — giờ trong bảng ĐÃ LÀ giờ Việt Nam
+   ================================================================ */
+const FLAG = {
+  'Việt Nam':'🇻🇳', 'Singapore':'🇸🇬', 'Indonesia':'🇮🇩', 'Campuchia':'🇰🇭', 'Timor-Leste':'🇹🇱',
+  'Thái Lan':'🇹🇭', 'Malaysia':'🇲🇾', 'Philippines':'🇵🇭', 'Myanmar':'🇲🇲', 'Lào':'🇱🇦'
+};
+
+// Mã ISO 3166 để lấy ảnh cờ từ flagcdn.com (emoji ở trên chỉ là phương án dự phòng)
+const ISO = {
+  'Việt Nam':'vn', 'Singapore':'sg', 'Indonesia':'id', 'Campuchia':'kh', 'Timor-Leste':'tl',
+  'Thái Lan':'th', 'Malaysia':'my', 'Philippines':'ph', 'Myanmar':'mm', 'Lào':'la'
+};
+
+const ASEAN_GROUPS = {
+  A: ['Việt Nam', 'Singapore', 'Indonesia', 'Campuchia', 'Timor-Leste'],
+  B: ['Thái Lan', 'Malaysia', 'Philippines', 'Myanmar', 'Lào']
+};
+
+// d=ngày, t=giờ VN (null = chưa có), g=bảng, s=vòng knock-out, v=sân, c=địa điểm
+const ASEAN_MATCHES = [
+  { d:'2026-07-24', t:'19:00', g:'A', h:'Campuchia',   a:'Singapore',   v:'Morodok Techo National Stadium', c:'Phnom Penh, Campuchia' },
+  { d:'2026-07-24', t:'20:30', g:'A', h:'Timor-Leste', a:'Việt Nam',    v:'Chonburi Stadium',               c:'Chonburi, Thái Lan' },
+  { d:'2026-07-25', t:'17:00', g:'B', h:'Myanmar',     a:'Malaysia',    v:'Thuwunna Stadium',               c:'Yangon, Myanmar' },
+  { d:'2026-07-25', t:'20:00', g:'B', h:'Lào',         a:'Thái Lan',    v:'New Laos National Stadium',      c:'Vientiane, Lào' },
+  { d:'2026-07-27', t:'18:00', g:'A', h:'Singapore',   a:'Timor-Leste', v:'Jalan Besar Stadium',            c:'Singapore' },
+  { d:'2026-07-27', t:'20:30', g:'A', h:'Indonesia',   a:'Campuchia',   v:'Pakansari Stadium',              c:'Cibinong, Indonesia' },
+  { d:'2026-07-28', t:'17:00', g:'B', h:'Philippines', a:'Myanmar',     v:'New Clark City Stadium',         c:'Capas, Philippines' },
+  { d:'2026-07-28', t:'20:00', g:'B', h:'Malaysia',    a:'Lào',         v:'Tuanku Abdul Rahman Stadium',    c:'Paroi, Malaysia' },
+  { d:'2026-07-31', t:'17:00', g:'A', h:'Timor-Leste', a:'Indonesia',   v:'Chonburi Stadium',               c:'Chonburi, Thái Lan' },
+  { d:'2026-07-31', t:'20:00', g:'A', h:'Việt Nam',    a:'Singapore',   v:'Sân vận động quốc gia Mỹ Đình',  c:'Hà Nội, Việt Nam' },
+  { d:'2026-08-01', t:'17:00', g:'B', h:'Lào',         a:'Philippines', v:'New Laos National Stadium',      c:'Vientiane, Lào' },
+  { d:'2026-08-01', t:'20:00', g:'B', h:'Thái Lan',    a:'Malaysia',    v:'Rajamangala National Stadium',   c:'Bangkok, Thái Lan' },
+  { d:'2026-08-03', t:'17:30', g:'A', h:'Campuchia',   a:'Timor-Leste', v:'Morodok Techo National Stadium', c:'Phnom Penh, Campuchia' },
+  { d:'2026-08-03', t:'20:30', g:'A', h:'Indonesia',   a:'Việt Nam',    v:'Pakansari Stadium',              c:'Cibinong, Indonesia' },
+  { d:'2026-08-04', t:'17:00', g:'B', h:'Myanmar',     a:'Lào',         v:'Thuwunna Stadium',               c:'Yangon, Myanmar' },
+  { d:'2026-08-04', t:'20:00', g:'B', h:'Philippines', a:'Thái Lan',    v:'New Clark City Stadium',         c:'Capas, Philippines' },
+  { d:'2026-08-07', t:'20:00', g:'A', h:'Singapore',   a:'Indonesia',   v:'Jalan Besar Stadium',            c:'Singapore' },
+  { d:'2026-08-07', t:'20:00', g:'A', h:'Việt Nam',    a:'Campuchia',   v:'Sân vận động quốc gia Mỹ Đình',  c:'Hà Nội, Việt Nam' },
+  { d:'2026-08-08', t:'20:00', g:'B', h:'Malaysia',    a:'Philippines', v:'Kuala Lumpur Football Stadium',  c:'Kuala Lumpur, Malaysia' },
+  { d:'2026-08-08', t:'20:00', g:'B', h:'Thái Lan',    a:'Myanmar',     v:'Rajamangala National Stadium',   c:'Bangkok, Thái Lan' },
+
+  { d:'2026-08-15', t:null, s:'BK lượt đi', h:'Nhì bảng A',      a:'Nhất bảng B',     v:'Chưa xác định', c:'' },
+  { d:'2026-08-16', t:null, s:'BK lượt đi', h:'Nhì bảng B',      a:'Nhất bảng A',     v:'Chưa xác định', c:'' },
+  { d:'2026-08-18', t:null, s:'BK lượt về', h:'Nhất bảng B',     a:'Nhì bảng A',      v:'Chưa xác định', c:'' },
+  { d:'2026-08-19', t:null, s:'BK lượt về', h:'Nhất bảng A',     a:'Nhì bảng B',      v:'Chưa xác định', c:'' },
+  { d:'2026-08-22', t:null, s:'CK lượt đi', h:'Thắng bán kết 1', a:'Thắng bán kết 2', v:'Chưa xác định', c:'' },
+  { d:'2026-08-26', t:null, s:'CK lượt về', h:'Thắng bán kết 2', a:'Thắng bán kết 1', v:'Chưa xác định', c:'' }
+];
+
+/* ================================================================
+   TRẠNG THÁI
+   ================================================================ */
+const state = { key:'asean', season:null, round:1, theme:'dark', filter:'all', token:0 };
+
+const roundCache  = new Map();
+const seasonCache = new Map();
+const focusCache  = new Map();
+const nextCache   = new Map();
+
+let countdownTimer = null;
+let hashLock = false;
+
+/* ================================================================
+   TIỆN ÍCH
+   ================================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const norm  = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '');
+const pad2  = n => String(n).padStart(2, '0');
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+const fmtTime = new Intl.DateTimeFormat('vi-VN', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:TZ });
+const fmtDay  = new Intl.DateTimeFormat('vi-VN', { weekday:'long', day:'2-digit', month:'2-digit', timeZone:TZ });
+const fmtFull = new Intl.DateTimeFormat('vi-VN', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false, timeZone:TZ });
+const fmtKey  = new Intl.DateTimeFormat('en-CA', { year:'numeric', month:'2-digit', day:'2-digit', timeZone:TZ });
+
+function apiGet(path, ms = 13000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(API + path, { signal: ctrl.signal })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(t));
+}
+
+function kickoff(ev) {
+  let iso = null;
+  if (ev.strTimestamp) {
+    iso = ev.strTimestamp.replace(' ', 'T');
+    if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(iso)) iso += 'Z';
+  } else if (ev.dateEvent) {
+    const t = (ev.strTime && ev.strTime !== '00:00:00') ? ev.strTime : '00:00:00';
+    iso = ev.dateEvent + 'T' + t + (ev._vnLocal ? '+07:00' : 'Z');
+  }
+  if (!iso) return null;
+  const d = new Date(iso);
+  return isNaN(d) ? null : d;
+}
+function hasTime(ev) { return !!(ev.strTimestamp || (ev.strTime && ev.strTime !== '00:00:00')); }
+const byKick = (a, b) => (kickoff(a)?.getTime() || 8.64e15) - (kickoff(b)?.getTime() || 8.64e15);
+
+function statusOf(ev) {
+  const s = (ev.strStatus || '').toUpperCase().trim();
+  const scored = ev.intHomeScore !== null && ev.intHomeScore !== undefined && ev.intHomeScore !== '';
+  if (ev.strPostponed === 'yes' || s.includes('POST') || s.includes('CANC')) return { t:'Hoãn', k:'off' };
+  if (['FT','AET','PEN','AP','FINISHED'].some(x => s === x || s.includes(x))) return { t:'Kết thúc', k:'done' };
+  if (s && !['NS','NOT STARTED','TBD','TBA'].includes(s)) return { t:'Đang đá', k:'live' };
+  if (scored) return { t:'Kết thúc', k:'done' };
+  return { t:'Chưa đá', k:'soon' };
+}
+
+function badge(url, alt) {
+  if (!url) return el('span');
+  const i = document.createElement('img');
+  i.src = url + '/tiny';
+  i.alt = alt || '';
+  i.loading = 'lazy';
+  i.onerror = () => { i.style.visibility = 'hidden'; };
+  return i;
+}
+
+/** Ảnh cờ từ flagcdn.com. Nếu ảnh hỏng thì tự thay bằng emoji. */
+function flagEl(iso, name, big) {
+  const i = document.createElement('img');
+  i.className = 'fl';
+  i.alt = name || '';
+  i.loading = 'lazy';
+  if (big) {
+    i.src = 'https://flagcdn.com/48x36/' + iso + '.png';
+    i.srcset = 'https://flagcdn.com/96x72/' + iso + '.png 2x';
+  } else {
+    i.src = 'https://flagcdn.com/32x24/' + iso + '.png';
+    i.srcset = 'https://flagcdn.com/64x48/' + iso + '.png 2x';
+  }
+  i.onerror = () => { i.replaceWith(el('span', 'fl', FLAG[name] || '')); };
+  return i;
+}
+
+/* ================================================================
+   CHỦ ĐỀ SÁNG / TỐI  (ghi vào hash: #asean/light)
+   ================================================================ */
+function applyTheme(theme) {
+  state.theme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = state.theme;
+  const light = state.theme === 'light';
+  $('#themeIcon').textContent = light ? '☾' : '☀';
+  $('#themeLabel').textContent = light ? 'Tối' : 'Sáng';
+  $('#themebtn').setAttribute('aria-label', light ? 'Chuyển sang nền tối' : 'Chuyển sang nền sáng');
+  $('#metaTheme').setAttribute('content', light ? '#ffffff' : '#0e1620');
+  writeHash();
+}
+
+function writeHash() {
+  const h = '#' + state.key + '/' + state.theme;
+  if (location.hash === h) return;
+  hashLock = true;
+  try { history.replaceState(null, '', h); }
+  catch (_) { location.hash = h.slice(1); }
+  setTimeout(() => { hashLock = false; }, 0);
+}
+
+function readHash() {
+  const [k, th] = location.hash.slice(1).split('/');
+  return { key: LEAGUES[k] ? k : null, theme: (th === 'light' || th === 'dark') ? th : null };
+}
+
+/* ================================================================
+   DỮ LIỆU — TheSportsDB
+   ================================================================ */
+async function getRound(cfg, season, round) {
+  const k = `${cfg.id}|${season}|${round}`;
+  if (roundCache.has(k)) return roundCache.get(k);
+  const j = await apiGet(`/eventsround.php?id=${cfg.id}&r=${round}&s=${season}`);
+  const evs = (j && j.events) || [];
+  roundCache.set(k, evs);
+  return evs;
+}
+
+async function resolveSeason(key) {
+  if (seasonCache.has(key)) return seasonCache.get(key);
+  const cfg = LEAGUES[key];
+  for (const s of cfg.seasons) {
+    try {
+      const evs = await getRound(cfg, s, 1);
+      if (evs.length) { seasonCache.set(key, s); return s; }
+    } catch (_) { /* thử mùa kế tiếp */ }
+  }
+  seasonCache.set(key, cfg.seasons[0]);
+  return cfg.seasons[0];
+}
+
+async function getNextEvent(key) {
+  if (nextCache.has(key)) return nextCache.get(key);
+  const cfg = LEAGUES[key];
+  let ev = null;
+
+  if (cfg.mode === 'static') {
+    const now = Date.now();
+    const want = norm(cfg.focusTeam);
+    const upcoming = aseanEvents().filter(e => { const k = kickoff(e); return k && k.getTime() > now; });
+    ev = upcoming.find(e => norm(e.strHomeTeam) === want || norm(e.strAwayTeam) === want) || upcoming[0] || null;
+  } else {
+    const path = cfg.focusTeamId
+      ? `/eventsnext.php?id=${cfg.focusTeamId}`
+      : `/eventsnextleague.php?id=${cfg.id}`;
+    try {
+      const j = await apiGet(path);
+      ev = ((j && j.events) || [])[0] || null;
+    } catch (_) { ev = null; }
+  }
+  nextCache.set(key, ev);
+  return ev;
+}
+
+async function currentRound(key, season) {
+  const cfg = LEAGUES[key];
+  try {
+    const j = await apiGet(`/eventsnextleague.php?id=${cfg.id}`);
+    const ev = ((j && j.events) || [])[0];
+    if (ev && ev.intRound && (!ev.strSeason || ev.strSeason === season)) {
+      return clamp(parseInt(ev.intRound, 10) || 1, 1, cfg.rounds);
+    }
+  } catch (_) { /* bỏ qua */ }
+  return season === cfg.seasons[0] ? 1 : cfg.rounds;
+}
+
+async function loadFocusSeason(key, season, onProgress) {
+  const cached = focusCache.get(key);
+  if (cached && cached.season === season) return cached.matches;
+
+  const cfg = LEAGUES[key];
+  const want = norm(cfg.focusTeam);
+  const found = [];
+  const BATCH = 6;
+
+  for (let r = 1; r <= cfg.rounds; r += BATCH) {
+    const jobs = [];
+    for (let i = r; i < Math.min(r + BATCH, cfg.rounds + 1); i++) {
+      jobs.push(getRound(cfg, season, i).catch(() => []));
+    }
+    const results = await Promise.all(jobs);
+    for (const evs of results) {
+      for (const ev of evs) {
+        if (norm(ev.strHomeTeam).includes(want) || norm(ev.strAwayTeam).includes(want)) found.push(ev);
+      }
+    }
+    onProgress(Math.min(r + BATCH - 1, cfg.rounds), cfg.rounds);
+    if (r + BATCH <= cfg.rounds) await sleep(110);
+  }
+
+  found.sort(byKick);
+  focusCache.set(key, { season, matches: found });
+  return found;
+}
+
+/* ================================================================
+   DỮ LIỆU — ASEAN Cup (nhập cứng, đổi về cùng cấu trúc sự kiện)
+   ================================================================ */
+let _aseanCache = null;
+function aseanEvents() {
+  if (_aseanCache) return _aseanCache;
+  _aseanCache = ASEAN_MATCHES.map((m, i) => ({
+    idEvent: 'asean-' + i,
+    strHomeTeam: m.h, strAwayTeam: m.a,
+    strHomeTeamBadge: null, strAwayTeamBadge: null,
+    strTimestamp: m.t ? `${m.d}T${m.t}:00+07:00` : null,
+    dateEvent: m.d,
+    strTime: m.t ? m.t + ':00' : '00:00:00',
+    strVenue: m.v ? m.v + (m.c ? ' · ' + m.c : '') : null,
+    strStatus: 'NS', intHomeScore: null, intAwayScore: null,
+    strPostponed: 'no', strLeague: 'ASEAN Cup 2026',
+    _vnLocal: true,
+    _tag: m.g ? 'BẢNG ' + m.g : (m.s || '').toUpperCase(),
+    _group: m.g || null,
+    _timeLabel: m.t ? null : 'CHƯA CÓ',
+    _flagH: ISO[m.h] || null,
+    _flagA: ISO[m.a] || null
+  }));
+  return _aseanCache;
+}
+
+/* ================================================================
+   HIỂN THỊ — TABS
+   ================================================================ */
+function renderTabs() {
+  const nav = $('#tabs');
+  nav.innerHTML = '';
+  for (const [key, cfg] of Object.entries(LEAGUES)) {
+    const b = el('button', 'tab', cfg.tab);
+    b.type = 'button';
+    b.dataset.key = key;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(key === state.key));
+    b.onclick = () => selectLeague(key);
+    nav.appendChild(b);
+  }
+}
+
+/* ================================================================
+   HIỂN THỊ — BẢNG LẬT TRẬN KẾ TIẾP
+   ================================================================ */
+function renderNextPanel(ev, key) {
+  const cfg = LEAGUES[key];
+  const p = $('#nextpanel');
+  p.innerHTML = '';
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+
+  const top = el('div', 'np-top');
+  top.appendChild(el('span', 'dot'));
+  top.appendChild(el('span', null, cfg.focusTeam ? 'Trận kế tiếp của ' + cfg.focusTeam : 'Trận kế tiếp'));
+  p.appendChild(top);
+
+  const body = el('div', 'np-body');
+  p.appendChild(body);
+
+  if (!ev) {
+    body.appendChild(el('div', 'np-empty', 'Chưa có trận nào được xếp lịch.'));
+    return;
+  }
+
+  top.appendChild(el('span', 'np-comp', ev.strLeague || ''));
+
+  const mkSide = (name, badgeUrl, flag, side) => {
+    const d = el('div', 'side ' + side);
+    const mark = flag ? flagEl(flag, name, true) : badge(badgeUrl, name);
+    const label = el('span', 'nm', name);
+    if (side === 'home') { d.appendChild(label); d.appendChild(mark); }
+    else { d.appendChild(mark); d.appendChild(label); }
+    return d;
+  };
+
+  const teams = el('div', 'np-teams');
+  teams.appendChild(mkSide(ev.strHomeTeam, ev.strHomeTeamBadge, ev._flagH, 'home'));
+  teams.appendChild(el('span', 'vs', 'VS'));
+  teams.appendChild(mkSide(ev.strAwayTeam, ev.strAwayTeamBadge, ev._flagA, 'away'));
+  body.appendChild(teams);
+
+  const ko = kickoff(ev);
+  const when = el('div', 'np-when');
+  when.textContent = ko && hasTime(ev)
+    ? fmtFull.format(ko) + (ev.strVenue ? ' · ' + ev.strVenue : '')
+    : (ev.dateEvent ? 'Ngày ' + ev.dateEvent.split('-').reverse().join('/') + ' · chưa có giờ' : 'Chưa có giờ');
+  body.appendChild(when);
+
+  if (!ko) return;
+
+  const clock = el('div', 'flipclock');
+  const cells = {};
+  for (const [u, lab] of [['d','ngày'],['h','giờ'],['m','phút'],['s','giây']]) {
+    const cell = el('div', 'fc-cell');
+    const num = el('span', 'fc-num', '00');
+    num.setAttribute('aria-hidden', 'true');
+    cell.appendChild(num);
+    cell.appendChild(el('span', 'fc-lab', lab));
+    clock.appendChild(cell);
+    cells[u] = num;
+  }
+  body.appendChild(clock);
+
+  const liveMsg = el('div', 'np-live', 'Đang diễn ra');
+  liveMsg.style.display = 'none';
+  body.appendChild(liveMsg);
+
+  const tick = () => {
+    const diff = ko.getTime() - Date.now();
+    if (diff <= 0) {
+      clock.style.display = 'none';
+      liveMsg.style.display = diff > -2.5 * 3600e3 ? 'block' : 'none';
+      if (diff <= -2.5 * 3600e3 && countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    const v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+    for (const u in cells) {
+      const txt = pad2(v[u]);
+      if (cells[u].textContent !== txt) {
+        cells[u].textContent = txt;
+        cells[u].classList.remove('turn');
+        void cells[u].offsetWidth;
+        cells[u].classList.add('turn');
+      }
+    }
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+/* ================================================================
+   HIỂN THỊ — THANH ĐIỀU KHIỂN
+   ================================================================ */
+function renderControls() {
+  const cfg = LEAGUES[state.key];
+  const c = $('#controls');
+  c.innerHTML = '';
+
+  if (cfg.mode === 'static') {
+    for (const [val, lab] of [['all','Tất cả'],['A','Bảng A'],['B','Bảng B'],['vn','Việt Nam']]) {
+      const b = el('button', 'chip', lab);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(state.filter === val));
+      b.onclick = () => { state.filter = val; showAsean(); };
+      c.appendChild(b);
+    }
+    return;
+  }
+
+  const isFocus = !!cfg.focusTeam;
+
+  if (!isFocus) {
+    const prev = el('button', 'ctrl-btn', '◀');
+    prev.type = 'button'; prev.title = 'Vòng trước';
+    prev.setAttribute('aria-label', 'Vòng trước');
+    prev.disabled = state.round <= 1;
+    prev.onclick = () => { state.round--; showRound(); };
+    c.appendChild(prev);
+
+    const sel = el('select', 'ctrl-sel');
+    sel.setAttribute('aria-label', 'Chọn vòng đấu');
+    for (let i = 1; i <= cfg.rounds; i++) {
+      const o = el('option', null, 'VÒNG ' + pad2(i));
+      o.value = i;
+      if (i === state.round) o.selected = true;
+      sel.appendChild(o);
+    }
+    sel.onchange = () => { state.round = +sel.value; showRound(); };
+    c.appendChild(sel);
+
+    const next = el('button', 'ctrl-btn', '▶');
+    next.type = 'button'; next.title = 'Vòng sau';
+    next.setAttribute('aria-label', 'Vòng sau');
+    next.disabled = state.round >= cfg.rounds;
+    next.onclick = () => { state.round++; showRound(); };
+    c.appendChild(next);
+
+    const now = el('button', 'ctrl-now', 'Vòng hiện tại');
+    now.type = 'button';
+    now.onclick = async () => { state.round = await currentRound(state.key, state.season); renderControls(); showRound(); };
+    c.appendChild(now);
+  }
+
+  c.appendChild(el('span', 'ctrl-spacer'));
+
+  const ssel = el('select', 'ctrl-sel');
+  ssel.setAttribute('aria-label', 'Chọn mùa giải');
+  for (const s of cfg.seasons) {
+    const o = el('option', null, 'MÙA ' + s);
+    o.value = s;
+    if (s === state.season) o.selected = true;
+    ssel.appendChild(o);
+  }
+  ssel.onchange = () => {
+    state.season = ssel.value;
+    seasonCache.set(state.key, ssel.value);
+    focusCache.delete(state.key);
+    state.round = 1;
+    renderControls();
+    isFocus ? showFocus() : showRound();
+  };
+  c.appendChild(ssel);
+
+  const rel = el('button', 'ctrl-btn', '⟳');
+  rel.type = 'button'; rel.title = 'Tải lại';
+  rel.setAttribute('aria-label', 'Tải lại dữ liệu');
+  rel.onclick = () => {
+    roundCache.clear(); focusCache.clear(); nextCache.clear();
+    isFocus ? showFocus() : showRound();
+    getNextEvent(state.key).then(ev => renderNextPanel(ev, state.key));
+  };
+  c.appendChild(rel);
+}
+
+/* ================================================================
+   HIỂN THỊ — DANH SÁCH TRẬN
+   ================================================================ */
+function matchRow(ev, focusTeam) {
+  const row = el('div', 'match');
+  const ko = kickoff(ev);
+  const st = statusOf(ev);
+
+  const time = el('div', 'm-time');
+  if (ko && hasTime(ev)) { time.textContent = fmtTime.format(ko); }
+  else { time.className = 'm-time tbd'; time.textContent = ev._timeLabel || 'CHƯA RÕ'; }
+  row.appendChild(time);
+
+  const mid = el('div', 'm-mid');
+  const line = el('div', 'm-line');
+
+  const want = focusTeam ? norm(focusTeam) : null;
+  const mk = (name, badgeUrl, flag, side) => {
+    const d = el('div', 'm-team ' + side);
+    if (want && norm(name).includes(want)) d.classList.add('me');
+    const mark = flag ? flagEl(flag, name, false) : badge(badgeUrl, name);
+    const label = el('span', 'nm', name);
+    if (side === 'h') { d.appendChild(label); d.appendChild(mark); }
+    else { d.appendChild(mark); d.appendChild(label); }
+    return d;
+  };
+  line.appendChild(mk(ev.strHomeTeam, ev.strHomeTeamBadge, ev._flagH, 'h'));
+
+  const hs = ev.intHomeScore, as = ev.intAwayScore;
+  const scored = hs !== null && hs !== undefined && hs !== '';
+  line.appendChild(el('div', 'm-score' + (scored ? '' : ' pending'), scored ? `${hs} – ${as}` : '–'));
+
+  line.appendChild(mk(ev.strAwayTeam, ev.strAwayTeamBadge, ev._flagA, 'a'));
+  mid.appendChild(line);
+
+  if (ev._tag || ev.strVenue) {
+    const v = el('div', 'm-venue');
+    if (ev._tag) v.appendChild(el('span', 'm-tag', ev._tag));
+    if (ev.strVenue) v.appendChild(document.createTextNode(ev.strVenue));
+    mid.appendChild(v);
+  }
+  row.appendChild(mid);
+
+  row.appendChild(el('span', 'm-status ' + st.k, st.t));
+  return row;
+}
+
+function renderMatches(list, focusTeam, target) {
+  const box = target || $('#fixtures');
+  if (!target) box.innerHTML = '';
+  if (!list.length) return;
+
+  const todayKey = fmtKey.format(new Date());
+  const groups = new Map();
+  for (const ev of list) {
+    const ko = kickoff(ev);
+    const k = ko ? fmtKey.format(ko) : 'zzz';
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(ev);
+  }
+
+  for (const [k, evs] of [...groups.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
+    const g = el('div', 'daygroup');
+    const h = el('div', 'dayhead');
+    const ko = kickoff(evs[0]);
+    h.appendChild(el('span', null, ko && k !== 'zzz' ? fmtDay.format(ko) : 'Chưa xếp ngày'));
+    if (k === todayKey) h.appendChild(el('span', 'today', 'Hôm nay'));
+    g.appendChild(h);
+    for (const ev of evs.sort(byKick)) g.appendChild(matchRow(ev, focusTeam));
+    box.appendChild(g);
+  }
+}
+
+function showSkeleton(n = 5) {
+  const box = $('#fixtures');
+  box.innerHTML = '';
+  const s = el('div', 'skeleton');
+  for (let i = 0; i < n; i++) s.appendChild(el('div', 'sk-row'));
+  box.appendChild(s);
+}
+
+function showNotice(title, text, retry) {
+  const box = $('#fixtures');
+  box.innerHTML = '';
+  const n = el('div', 'notice');
+  n.appendChild(el('b', null, title));
+  n.appendChild(el('div', null, text));
+  if (retry) {
+    const b = el('button', null, 'Tải lại');
+    b.type = 'button';
+    b.onclick = retry;
+    n.appendChild(b);
+  }
+  box.appendChild(n);
+}
+
+/* ================================================================
+   MÀN HÌNH — ASEAN CUP
+   ================================================================ */
+function groupsBlock() {
+  const wrap = el('div', 'groups');
+  for (const [name, teams] of Object.entries(ASEAN_GROUPS)) {
+    const card = el('div', 'gcard');
+    card.appendChild(el('h3', null, 'Bảng ' + name));
+    const ul = el('ul');
+    for (const t of teams) {
+      const li = el('li');
+      if (t === 'Việt Nam') li.classList.add('me');
+      li.appendChild(ISO[t] ? flagEl(ISO[t], t, false) : el('span', 'fl', FLAG[t] || ''));
+      li.appendChild(el('span', null, t));
+      ul.appendChild(li);
+    }
+    card.appendChild(ul);
+    wrap.appendChild(card);
+  }
+  return wrap;
+}
+
+function showAsean() {
+  state.token++;
+  renderControls();
+
+  const box = $('#fixtures');
+  box.innerHTML = '';
+  box.appendChild(groupsBlock());
+
+  let list = aseanEvents();
+  if (state.filter === 'A' || state.filter === 'B') {
+    list = list.filter(e => e._group === state.filter);
+  } else if (state.filter === 'vn') {
+    const want = norm('Việt Nam');
+    list = list.filter(e => norm(e.strHomeTeam) === want || norm(e.strAwayTeam) === want);
+  }
+
+  if (!list.length) {
+    const n = el('div', 'notice');
+    n.appendChild(el('b', null, 'Không có trận nào'));
+    n.appendChild(el('div', null, 'Bộ lọc này chưa khớp trận nào. Bấm "Tất cả" để xem lại toàn bộ lịch.'));
+    box.appendChild(n);
+    return;
+  }
+
+  const holder = el('div');
+  box.appendChild(holder);
+  renderMatches([...list].sort(byKick), 'Việt Nam', holder);
+}
+
+/* ================================================================
+   MÀN HÌNH — GIẢI CLB
+   ================================================================ */
+async function showRound() {
+  const token = ++state.token;
+  const cfg = LEAGUES[state.key];
+  renderControls();
+  showSkeleton();
+  try {
+    const evs = await getRound(cfg, state.season, state.round);
+    if (token !== state.token) return;
+    if (!evs.length) {
+      showNotice('Vòng ' + state.round + ' chưa có dữ liệu',
+        `Mùa ${state.season} của ${cfg.name} chưa cập nhật vòng này. Thử vòng khác hoặc đổi mùa ở góc phải.`);
+      return;
+    }
+    renderMatches([...evs].sort(byKick), null);
+  } catch (e) {
+    if (token !== state.token) return;
+    showNotice('Không tải được vòng ' + state.round,
+      'Kiểm tra kết nối mạng rồi bấm Tải lại. Nếu vẫn lỗi, TheSportsDB có thể đang giới hạn truy cập.',
+      showRound);
+  }
+}
+
+async function showFocus() {
+  const token = ++state.token;
+  const cfg = LEAGUES[state.key];
+  renderControls();
+
+  const box = $('#fixtures');
+  box.innerHTML = '';
+  const prog = el('div', 'progress');
+  const lab = el('span', null, 'Đang quét lịch cả mùa 01/' + cfg.rounds);
+  const bar = el('div', 'bar');
+  const fill = el('i');
+  bar.appendChild(fill);
+  prog.appendChild(lab); prog.appendChild(bar);
+  box.appendChild(prog);
+  const sk = el('div', 'skeleton');
+  for (let i = 0; i < 4; i++) sk.appendChild(el('div', 'sk-row'));
+  box.appendChild(sk);
+
+  try {
+    const matches = await loadFocusSeason(state.key, state.season, (done, total) => {
+      if (token !== state.token) return;
+      lab.textContent = `Đang quét lịch cả mùa ${pad2(done)}/${total}`;
+      fill.style.width = (done / total * 100) + '%';
+    });
+    if (token !== state.token) return;
+
+    if (!matches.length) {
+      showNotice('Chưa có lịch Al-Nassr mùa ' + state.season,
+        'Nguồn dữ liệu chưa công bố lịch mùa này. Đổi sang mùa trước ở góc phải để xem lại toàn bộ trận đã đá.');
+      return;
+    }
+
+    renderMatches(matches, cfg.focusTeam);
+
+    if (state.season !== cfg.seasons[0]) {
+      const n = el('div', 'notice');
+      n.appendChild(el('b', null, 'Đang xem mùa ' + state.season));
+      n.appendChild(el('div', null,
+        `Saudi Pro League chưa công bố lịch mùa ${cfg.seasons[0]} trên TheSportsDB. Ô "Trận kế tiếp" phía trên vẫn hiện trận sắp đá của Al-Nassr ở mọi giải đấu.`));
+      $('#fixtures').prepend(n);
+    }
+  } catch (e) {
+    if (token !== state.token) return;
+    showNotice('Không quét được lịch Al-Nassr', 'Kiểm tra kết nối mạng rồi bấm Tải lại.', showFocus);
+  }
+}
+
+/* ================================================================
+   ĐIỀU HƯỚNG
+   ================================================================ */
+async function selectLeague(key) {
+  if (!LEAGUES[key]) key = 'asean';
+  state.key = key;
+  state.token++;
+  state.filter = 'all';
+  document.documentElement.dataset.league = key;
+  writeHash();
+
+  document.querySelectorAll('.tab').forEach(b => {
+    b.setAttribute('aria-selected', String(b.dataset.key === key));
+  });
+
+  const cfg = LEAGUES[key];
+
+  if (cfg.mode === 'static') {
+    renderNextPanel(await getNextEvent(key), key);
+    showAsean();
+    return;
+  }
+
+  $('#nextpanel').innerHTML = '<div class="np-top"><span class="dot"></span><span>Đang tải…</span></div>';
+  $('#controls').innerHTML = '';
+  showSkeleton(3);
+
+  state.season = await resolveSeason(key);
+  getNextEvent(key).then(ev => { if (state.key === key) renderNextPanel(ev, key); });
+
+  if (cfg.focusTeam) {
+    showFocus();
+  } else {
+    state.round = await currentRound(key, state.season);
+    showRound();
+  }
+}
+
+/* ================================================================
+   KHỞI ĐỘNG
+   ================================================================ */
+$('#themebtn').onclick = () => applyTheme(state.theme === 'light' ? 'dark' : 'light');
+
+(function init() {
+  const h = readHash();
+  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  state.key = h.key || 'asean';
+  applyTheme(h.theme || (prefersLight ? 'light' : 'dark'));
+  renderTabs();
+  selectLeague(state.key);
+})();
+
+window.addEventListener('hashchange', () => {
+  if (hashLock) return;
+  const h = readHash();
+  if (h.theme && h.theme !== state.theme) applyTheme(h.theme);
+  if (h.key && h.key !== state.key) selectLeague(h.key);
+});
+</script>
+</body>
+</html>
