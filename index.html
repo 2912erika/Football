@@ -44,6 +44,9 @@
   color-scheme: dark;
 }
 html[data-league="asean"]  { --accent:#2f7cf6; }
+html[data-league="cl"]     { --accent:#6c7bff; }
+html[data-league="bundes"] { --accent:#e5253f; }
+html[data-league="ligue1"] { --accent:#00c2d4; }
 html[data-league="epl"]    { --accent:#b14bf4; }
 html[data-league="seriea"] { --accent:#2e86ff; }
 html[data-league="laliga"] { --accent:#ff5c3b; }
@@ -75,6 +78,9 @@ html[data-theme="light"]{
   color-scheme: light;
 }
 html[data-theme="light"][data-league="asean"]  { --accent:#0b57d0; }
+html[data-theme="light"][data-league="cl"]     { --accent:#4453d6; }
+html[data-theme="light"][data-league="bundes"] { --accent:#c31730; }
+html[data-theme="light"][data-league="ligue1"] { --accent:#0a8fa0; }
 html[data-theme="light"][data-league="epl"]    { --accent:#7b2ff2; }
 html[data-theme="light"][data-league="seriea"] { --accent:#0a5fd6; }
 html[data-theme="light"][data-league="laliga"] { --accent:#d93a1e; }
@@ -141,13 +147,41 @@ img{ display:block; }
 /* ============================================================
    TABS
    ============================================================ */
-.tabs{
-  display:flex; gap:2px;
-  overflow-x:auto; scrollbar-width:none;
+.tabbar{
+  position:relative;
   border-bottom:1px solid var(--rule);
   margin-bottom:20px;
 }
+.tabs{
+  display:flex; gap:2px;
+  overflow-x:auto; scrollbar-width:none;
+  scroll-behavior:smooth;
+}
 .tabs::-webkit-scrollbar{ display:none; }
+
+.tabnav{
+  position:absolute; top:0; bottom:0; width:46px;
+  display:none; align-items:center;
+  border:0; cursor:pointer; z-index:2;
+  color:var(--ink-faint);
+  font-family:var(--f-mono); font-size:11px;
+  transition:color .15s ease;
+}
+.tabnav.on{ display:flex; }
+.tabnav:hover{ color:var(--ink); }
+.tabnav.left{
+  left:0; justify-content:flex-start; padding-left:2px;
+  background:linear-gradient(90deg, var(--board) 58%, transparent);
+}
+.tabnav.right{
+  right:0; justify-content:flex-end; padding-right:2px;
+  background:linear-gradient(270deg, var(--board) 58%, transparent);
+}
+/* Máy cảm ứng vuốt được rồi, không cần mũi tên che chỗ */
+@media (hover:none){
+  .tabnav.on{ display:none; }
+}
+
 .tab{
   appearance:none; background:none; border:0; cursor:pointer;
   font-family:var(--f-display);
@@ -199,9 +233,13 @@ img{ display:block; }
 .np-teams .side.away{ justify-content:flex-start; }
 .np-teams .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .np-teams img{ width:34px; height:34px; object-fit:contain; flex:none; }
-img.fl{ flex:none; height:auto; border-radius:2px; box-shadow:0 0 0 1px var(--rule); }
+img.fl{
+  flex:none; width:auto;
+  border-radius:2px;
+  box-shadow:0 0 0 1px var(--rule);
+}
 span.fl{ flex:none; line-height:1; }
-.np-teams img.fl{ width:38px; border-radius:3px; }
+.np-teams img.fl{ height:22px; border-radius:3px; }
 .np-teams span.fl{ font-size:28px; }
 .np-teams .vs{ font-family:var(--f-mono); font-size:12px; color:var(--ink-faint); flex:none; letter-spacing:.1em; }
 
@@ -328,7 +366,7 @@ span.fl{ flex:none; line-height:1; }
 }
 .gcard ul{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:7px 14px; }
 .gcard li{ display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--ink-dim); }
-.gcard li img.fl{ width:20px; }
+.gcard li img.fl{ height:13px; }
 .gcard li span.fl{ font-size:16px; line-height:1; }
 .gcard li.me{ color:var(--flip); font-weight:600; }
 
@@ -377,7 +415,7 @@ span.fl{ flex:none; line-height:1; }
 .m-team.a{ justify-content:flex-start; text-align:left; }
 .m-team .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .m-team img{ width:21px; height:21px; object-fit:contain; flex:none; }
-.m-team img.fl{ width:22px; }
+.m-team img.fl{ height:14px; }
 .m-team span.fl{ font-size:17px; }
 .m-team.me .nm{ color:var(--flip); font-weight:600; }
 
@@ -470,11 +508,11 @@ span.fl{ flex:none; line-height:1; }
   .m-line{ grid-template-columns:1fr 54px 1fr; gap:5px; }
   .m-team{ font-size:13px; }
   .m-team img{ width:18px; height:18px; }
-  .m-team img.fl{ width:19px; }
+  .m-team img.fl{ height:12px; }
   .m-team span.fl{ font-size:15px; }
   .m-time{ font-size:15px; }
   .np-teams img{ width:26px; height:26px; }
-  .np-teams img.fl{ width:30px; height:auto; }
+  .np-teams img.fl{ width:auto; height:18px; }
   .np-teams span.fl{ font-size:23px; }
 }
 
@@ -496,7 +534,11 @@ span.fl{ flex:none; line-height:1; }
     </button>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Chọn giải đấu" id="tabs"></nav>
+  <div class="tabbar">
+    <button class="tabnav left" id="tabPrev" type="button" aria-label="Cuộn giải sang trái">◀</button>
+    <nav class="tabs" role="tablist" aria-label="Chọn giải đấu" id="tabs"></nav>
+    <button class="tabnav right" id="tabNext" type="button" aria-label="Cuộn giải sang phải">▶</button>
+  </div>
 
   <section class="nextpanel" id="nextpanel" aria-label="Trận kế tiếp"></section>
 
@@ -521,13 +563,29 @@ const TZ  = 'Asia/Ho_Chi_Minh';
 
 const LEAGUES = {
   asean:  { id:'asean', tab:'ASEAN Cup',    name:'ASEAN Cup 2026', mode:'static', focusTeam:'Việt Nam' },
+  cl:     { id:'4480',  tab:'Champions League', name:'UEFA Champions League',
+            seasons:['2026-2027','2025-2026'],
+            // C1 không đánh số vòng liên tục: vòng loại là 400, knock-out là 125/150/200
+            roundList:[[400,'VÒNG LOẠI'],
+                       [1,'LƯỢT 1'],[2,'LƯỢT 2'],[3,'LƯỢT 3'],[4,'LƯỢT 4'],
+                       [5,'LƯỢT 5'],[6,'LƯỢT 6'],[7,'LƯỢT 7'],[8,'LƯỢT 8'],
+                       [125,'TỨ KẾT'],[150,'BÁN KẾT'],[200,'CHUNG KẾT']] },
   epl:    { id:'4328',  tab:'Ngoại hạng Anh', name:'Ngoại Hạng Anh', rounds:38, seasons:['2026-2027','2025-2026'] },
   seriea: { id:'4332',  tab:'Serie A',      name:'Serie A',        rounds:38, seasons:['2026-2027','2025-2026'] },
   laliga: { id:'4335',  tab:'La Liga',      name:'La Liga',        rounds:38, seasons:['2026-2027','2025-2026'] },
+  bundes: { id:'4331',  tab:'Bundesliga',   name:'Bundesliga',     rounds:34, seasons:['2026-2027','2025-2026'] },
+  ligue1: { id:'4334',  tab:'Ligue 1',      name:'Ligue 1',        rounds:34, seasons:['2026-2027','2025-2026'] },
   nations:{ id:'4490',  tab:'Nations League', name:'UEFA Nations League', rounds:6, roundWord:'LƯỢT',
             seasons:['2026-2027','2024-2025'] },
-  cr7:    { id:'4668',  tab:'Ronaldo',      name:'Ronaldo · Al-Nassr', rounds:34, seasons:['2026-2027','2025-2026'],
-            focusTeam:'Al-Nassr', focusTeamId:'136022' }
+  cr7:    { id:'cr7', tab:'Ronaldo', name:'Ronaldo', mode:'focus', focusTeam:'Ronaldo',
+            // Tuyển quốc gia quét TRƯỚC (chỉ 6 vòng) để chắc chắn có dữ liệu trước khi
+            // chạm trần 30 request/phút của TheSportsDB. CLB quét cửa sổ 12 vòng gần nhất.
+            sources:[
+              { key:'country', id:'4490', label:'BỒ ĐÀO NHA', chip:'Bồ Đào Nha',
+                team:'Portugal', rounds:6, seasons:['2026-2027','2024-2025'] },
+              { key:'club',    id:'4668', label:'AL-NASSR',    chip:'Al-Nassr',
+                team:'Al-Nassr', teamId:'136022', rounds:34, scan:12, seasons:['2026-2027','2025-2026'] }
+            ] }
 };
 
 /* ================================================================
@@ -603,17 +661,48 @@ const norm  = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const pad2  = n => String(n).padStart(2, '0');
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
+/** Danh sách vòng của một giải: liên tục 1..N, hoặc roundList tuỳ chỉnh (C1). */
+function roundsOf(cfg) {
+  if (cfg.roundList) return cfg.roundList.map(r => r[0]);
+  const a = [];
+  for (let i = 1; i <= (cfg.rounds || 1); i++) a.push(i);
+  return a;
+}
+/** Nhãn IN HOA cho dropdown, ví dụ "LƯỢT 03" / "TỨ KẾT". */
+function roundLabelOf(cfg, v) {
+  if (cfg.roundList) {
+    const hit = cfg.roundList.find(r => r[0] === v);
+    if (hit) return hit[1];
+  }
+  return (cfg.roundWord || 'VÒNG') + ' ' + pad2(v);
+}
+/** Nhãn dạng câu cho thông báo, ví dụ "Lượt 03" / "Tứ kết". */
+function roundTextOf(cfg, v) {
+  const s = roundLabelOf(cfg, v).toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 const fmtTime = new Intl.DateTimeFormat('vi-VN', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:TZ });
 const fmtDay  = new Intl.DateTimeFormat('vi-VN', { weekday:'long', day:'2-digit', month:'2-digit', timeZone:TZ });
 const fmtFull = new Intl.DateTimeFormat('vi-VN', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false, timeZone:TZ });
 const fmtKey  = new Intl.DateTimeFormat('en-CA', { year:'numeric', month:'2-digit', day:'2-digit', timeZone:TZ });
 
-function apiGet(path, ms = 13000) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), ms);
-  return fetch(API + path, { signal: ctrl.signal })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .finally(() => clearTimeout(t));
+/** TheSportsDB free tier: 30 request/phút. Gặp 429 thì chờ rồi thử lại. */
+async function apiGet(path, ms = 13000) {
+  for (let n = 0; n < 3; n++) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(API + path, { signal: ctrl.signal });
+      if (res.status === 429) { await sleep(1500 * (n + 1)); continue; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } catch (e) {
+      if (n === 2) throw e;
+      await sleep(500 * (n + 1));
+    } finally { clearTimeout(t); }
+  }
+  throw new Error('Bị giới hạn tốc độ (429)');
 }
 
 function kickoff(ev) {
@@ -652,18 +741,19 @@ function badge(url, alt) {
   return i;
 }
 
-/** Ảnh cờ từ flagcdn.com. Nếu ảnh hỏng thì tự thay bằng emoji. */
+/** Ảnh cờ từ flagcdn. Dùng h20/h40/h60: GIỮ ĐÚNG TỈ LỆ GỐC, đồng nhất chiều cao.
+ *  (Không dùng 32x24 / 48x36 vì mấy cỡ đó ép mọi cờ về 4:3 nên bị méo.) */
 function flagEl(iso, name, big) {
   const i = document.createElement('img');
   i.className = 'fl';
   i.alt = name || '';
   i.loading = 'lazy';
   if (big) {
-    i.src = 'https://flagcdn.com/48x36/' + iso + '.png';
-    i.srcset = 'https://flagcdn.com/96x72/' + iso + '.png 2x';
+    i.src = 'https://flagcdn.com/h40/' + iso + '.png';
+    i.srcset = 'https://flagcdn.com/h80/' + iso + '.png 2x';
   } else {
-    i.src = 'https://flagcdn.com/32x24/' + iso + '.png';
-    i.srcset = 'https://flagcdn.com/64x48/' + iso + '.png 2x';
+    i.src = 'https://flagcdn.com/h20/' + iso + '.png';
+    i.srcset = 'https://flagcdn.com/h40/' + iso + '.png 2x';
   }
   i.onerror = () => { i.replaceWith(el('span', 'fl', FLAG[name] || '')); };
   return i;
@@ -709,18 +799,20 @@ async function getRound(cfg, season, round) {
   return evs;
 }
 
-async function resolveSeason(key) {
-  if (seasonCache.has(key)) return seasonCache.get(key);
-  const cfg = LEAGUES[key];
-  for (const s of cfg.seasons) {
+/** Chốt mùa cho một nguồn (giải hoặc source con): thử mùa mới trước, hết thì lùi. */
+async function resolveSeasonOf(src) {
+  const ck = 'season:' + src.id;
+  if (seasonCache.has(ck)) return seasonCache.get(ck);
+  for (const s of src.seasons) {
     try {
-      const evs = await getRound(cfg, s, 1);
-      if (evs.length) { seasonCache.set(key, s); return s; }
+      const evs = await getRound(src, s, 1);
+      if (evs.length) { seasonCache.set(ck, s); return s; }
     } catch (_) { /* thử mùa kế tiếp */ }
   }
-  seasonCache.set(key, cfg.seasons[0]);
-  return cfg.seasons[0];
+  seasonCache.set(ck, src.seasons[0]);
+  return src.seasons[0];
 }
+const resolveSeason = key => resolveSeasonOf(LEAGUES[key]);
 
 async function getNextEvent(key) {
   if (nextCache.has(key)) return nextCache.get(key);
@@ -732,10 +824,20 @@ async function getNextEvent(key) {
     const want = norm(cfg.focusTeam);
     const upcoming = aseanEvents().filter(e => { const k = kickoff(e); return k && k.getTime() > now; });
     ev = upcoming.find(e => norm(e.strHomeTeam) === want || norm(e.strAwayTeam) === want) || upcoming[0] || null;
+  } else if (cfg.mode === 'focus') {
+    const cands = [];
+    for (const src of cfg.sources) {
+      if (!src.teamId) continue;
+      try {
+        const j = await apiGet(`/eventsnext.php?id=${src.teamId}`);
+        const e = ((j && j.events) || [])[0];
+        if (e) cands.push(Object.assign({}, e, { _tag: src.label, _src: src.key }));
+      } catch (_) { /* bỏ qua nguồn lỗi */ }
+    }
+    cands.sort(byKick);
+    ev = cands[0] || null;
   } else {
-    const path = cfg.focusTeamId
-      ? `/eventsnext.php?id=${cfg.focusTeamId}`
-      : `/eventsnextleague.php?id=${cfg.id}`;
+    const path = `/eventsnextleague.php?id=${cfg.id}`;
     try {
       const j = await apiGet(path);
       ev = ((j && j.events) || [])[0] || null;
@@ -747,43 +849,92 @@ async function getNextEvent(key) {
 
 async function currentRound(key, season) {
   const cfg = LEAGUES[key];
+  const list = roundsOf(cfg);
   try {
     const j = await apiGet(`/eventsnextleague.php?id=${cfg.id}`);
     const ev = ((j && j.events) || [])[0];
     if (ev && ev.intRound && (!ev.strSeason || ev.strSeason === season)) {
-      return clamp(parseInt(ev.intRound, 10) || 1, 1, cfg.rounds);
+      const r = parseInt(ev.intRound, 10);
+      if (list.includes(r)) return r;
     }
   } catch (_) { /* bỏ qua */ }
-  return season === cfg.seasons[0] ? 1 : cfg.rounds;
+  return season === cfg.seasons[0] ? list[0] : list[list.length - 1];
 }
 
-async function loadFocusSeason(key, season, onProgress) {
-  const cached = focusCache.get(key);
-  if (cached && cached.season === season) return cached.matches;
+/** Chọn dải vòng cần quét cho một nguồn, có giới hạn để không vượt 30 req/phút. */
+async function scanWindow(src, season) {
+  const all = [];
+  for (let i = 1; i <= src.rounds; i++) all.push(i);
+  if (!src.scan || src.scan >= src.rounds) return all;
 
-  const cfg = LEAGUES[key];
-  const want = norm(cfg.focusTeam);
-  const found = [];
-  const BATCH = 6;
+  let center = null;
+  if (season === src.seasons[0]) {
+    try {
+      const j = await apiGet(`/eventsnextleague.php?id=${src.id}`);
+      const ev = ((j && j.events) || [])[0];
+      if (ev && ev.intRound) center = parseInt(ev.intRound, 10);
+    } catch (_) { /* không có thì lấy các vòng cuối */ }
+  }
+  if (center) {
+    const first = clamp(center - 2, 1, Math.max(1, src.rounds - src.scan + 1));
+    return all.slice(first - 1, first - 1 + src.scan);
+  }
+  return all.slice(-src.scan);   // mùa đã kết thúc -> các vòng gần nhất
+}
 
-  for (let r = 1; r <= cfg.rounds; r += BATCH) {
-    const jobs = [];
-    for (let i = r; i < Math.min(r + BATCH, cfg.rounds + 1); i++) {
-      jobs.push(getRound(cfg, season, i).catch(() => []));
-    }
-    const results = await Promise.all(jobs);
-    for (const evs of results) {
-      for (const ev of evs) {
-        if (norm(ev.strHomeTeam).includes(want) || norm(ev.strAwayTeam).includes(want)) found.push(ev);
-      }
-    }
-    onProgress(Math.min(r + BATCH - 1, cfg.rounds), cfg.rounds);
-    if (r + BATCH <= cfg.rounds) await sleep(110);
+/** Quét mọi nguồn của tab Ronaldo. Xong nguồn nào vẽ ngay nguồn đó. */
+async function loadFocusAll(cfg, onProgress, onPartial) {
+  if (focusCache.has(cfg.id)) {
+    const hit = focusCache.get(cfg.id);
+    if (onPartial) onPartial(hit);
+    return hit;
   }
 
-  found.sort(byKick);
-  focusCache.set(key, { season, matches: found });
-  return found;
+  const matches = [];
+  const used = [];
+  const plans = [];
+  let total = 0;
+
+  for (const src of cfg.sources) {
+    const season = await resolveSeasonOf(src);
+    const list = await scanWindow(src, season);
+    plans.push({ src, season, list });
+    total += list.length;
+    used.push({ chip: src.chip, season, latest: season === src.seasons[0],
+                partial: list.length < src.rounds, failed: 0 });
+  }
+
+  let done = 0;
+  const BATCH = 5;
+
+  for (const { src, season, list } of plans) {
+    const want = norm(src.team);
+    const u = used.find(x => x.chip === src.chip);
+
+    for (let i = 0; i < list.length; i += BATCH) {
+      const jobs = list.slice(i, i + BATCH).map(r =>
+        getRound(src, season, r).catch(() => { u.failed++; return []; }));
+      const results = await Promise.all(jobs);
+      for (const evs of results) {
+        for (const ev of evs) {
+          if (norm(ev.strHomeTeam).includes(want) || norm(ev.strAwayTeam).includes(want)) {
+            matches.push(Object.assign({}, ev, { _tag: src.label, _src: src.key }));
+          }
+        }
+      }
+      done += jobs.length;
+      onProgress(done, total);
+      if (i + BATCH < list.length) await sleep(250);
+    }
+
+    matches.sort(byKick);
+    if (onPartial) onPartial({ matches: matches.slice(), used: used.slice() });
+  }
+
+  matches.sort(byKick);
+  const out = { matches, used };
+  focusCache.set(cfg.id, out);
+  return out;
 }
 
 /* ================================================================
@@ -827,7 +978,32 @@ function renderTabs() {
     b.onclick = () => selectLeague(key);
     nav.appendChild(b);
   }
+  updateTabNav();
 }
+
+/** Bật/tắt mũi tên tuỳ theo còn chỗ để cuộn hay không. */
+function updateTabNav() {
+  const t = $('#tabs');
+  const max = t.scrollWidth - t.clientWidth;
+  $('#tabPrev').classList.toggle('on', t.scrollLeft > 4);
+  $('#tabNext').classList.toggle('on', t.scrollLeft < max - 4);
+}
+
+/** Kéo tab đang chọn vào giữa khung (chỉ cuộn ngang, không đụng trang). */
+function centerTab(key) {
+  const t = $('#tabs');
+  const b = t.querySelector(`.tab[data-key="${key}"]`);
+  if (!b) return;
+  const to = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2;
+  t.scrollTo({ left: Math.max(0, to), behavior: 'smooth' });
+}
+
+$('#tabs').addEventListener('scroll', updateTabNav, { passive: true });
+window.addEventListener('resize', updateTabNav);
+$('#tabPrev').onclick = () => $('#tabs').scrollBy({ left: -200, behavior: 'smooth' });
+$('#tabNext').onclick = () => $('#tabs').scrollBy({ left: 200, behavior: 'smooth' });
+// Font tải xong thì bề rộng tab đổi, tính lại
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabNav);
 
 /* ================================================================
    HIỂN THỊ — BẢNG LẬT TRẬN KẾ TIẾP
@@ -937,23 +1113,47 @@ function renderControls() {
     return;
   }
 
-  const isFocus = !!cfg.focusTeam;
+  if (cfg.sources) {
+    const chips = [['all', 'Tất cả']].concat(cfg.sources.map(s => [s.key, s.chip]));
+    for (const [val, lab] of chips) {
+      const b = el('button', 'chip', lab);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(state.filter === val));
+      b.onclick = () => { state.filter = val; showFocus(); };
+      c.appendChild(b);
+    }
+    c.appendChild(el('span', 'ctrl-spacer'));
+    const rl = el('button', 'ctrl-btn', '⟳');
+    rl.type = 'button'; rl.title = 'Tải lại';
+    rl.setAttribute('aria-label', 'Tải lại dữ liệu');
+    rl.onclick = () => {
+      roundCache.clear(); focusCache.clear(); nextCache.clear();
+      showFocus();
+      getNextEvent(state.key).then(ev => renderNextPanel(ev, state.key));
+    };
+    c.appendChild(rl);
+    return;
+  }
+
+  const isFocus = false;
   const rw = cfg.roundWord || 'VÒNG';
+  const list = roundsOf(cfg);
+  const at = list.indexOf(state.round);
 
   if (!isFocus) {
     const prev = el('button', 'ctrl-btn', '◀');
     prev.type = 'button'; prev.title = 'Vòng trước';
     prev.setAttribute('aria-label', 'Vòng trước');
-    prev.disabled = state.round <= 1;
-    prev.onclick = () => { state.round--; showRound(); };
+    prev.disabled = at <= 0;
+    prev.onclick = () => { state.round = list[at - 1]; showRound(); };
     c.appendChild(prev);
 
     const sel = el('select', 'ctrl-sel');
     sel.setAttribute('aria-label', 'Chọn vòng đấu');
-    for (let i = 1; i <= cfg.rounds; i++) {
-      const o = el('option', null, rw + ' ' + pad2(i));
-      o.value = i;
-      if (i === state.round) o.selected = true;
+    for (const v of list) {
+      const o = el('option', null, roundLabelOf(cfg, v));
+      o.value = v;
+      if (v === state.round) o.selected = true;
       sel.appendChild(o);
     }
     sel.onchange = () => { state.round = +sel.value; showRound(); };
@@ -962,11 +1162,11 @@ function renderControls() {
     const next = el('button', 'ctrl-btn', '▶');
     next.type = 'button'; next.title = 'Vòng sau';
     next.setAttribute('aria-label', 'Vòng sau');
-    next.disabled = state.round >= cfg.rounds;
-    next.onclick = () => { state.round++; showRound(); };
+    next.disabled = at < 0 || at >= list.length - 1;
+    next.onclick = () => { state.round = list[at + 1]; showRound(); };
     c.appendChild(next);
 
-    const now = el('button', 'ctrl-now', rw === 'VÒNG' ? 'Vòng hiện tại' : 'Lượt hiện tại');
+    const now = el('button', 'ctrl-now', rw === 'VÒNG' && !cfg.roundList ? 'Vòng hiện tại' : 'Đang diễn ra');
     now.type = 'button';
     now.onclick = async () => { state.round = await currentRound(state.key, state.season); renderControls(); showRound(); };
     c.appendChild(now);
@@ -984,11 +1184,10 @@ function renderControls() {
   }
   ssel.onchange = () => {
     state.season = ssel.value;
-    seasonCache.set(state.key, ssel.value);
-    focusCache.delete(state.key);
+    seasonCache.set('season:' + cfg.id, ssel.value);
     state.round = 1;
     renderControls();
-    isFocus ? showFocus() : showRound();
+    showRound();
   };
   c.appendChild(ssel);
 
@@ -997,7 +1196,7 @@ function renderControls() {
   rel.setAttribute('aria-label', 'Tải lại dữ liệu');
   rel.onclick = () => {
     roundCache.clear(); focusCache.clear(); nextCache.clear();
-    isFocus ? showFocus() : showRound();
+    showRound();
     getNextEvent(state.key).then(ev => renderNextPanel(ev, state.key));
   };
   c.appendChild(rel);
@@ -1019,10 +1218,12 @@ function matchRow(ev, focusTeam) {
   const mid = el('div', 'm-mid');
   const line = el('div', 'm-line');
 
-  const want = focusTeam ? norm(focusTeam) : null;
+  const wants = focusTeam
+    ? (Array.isArray(focusTeam) ? focusTeam : [focusTeam]).map(norm).filter(Boolean)
+    : null;
   const mk = (name, badgeUrl, flag, side) => {
     const d = el('div', 'm-team ' + side);
-    if (want && norm(name).includes(want)) d.classList.add('me');
+    if (wants && wants.some(w => norm(name).includes(w))) d.classList.add('me');
     const mark = flag ? flagEl(flag, name, false) : badge(badgeUrl, name);
     const label = el('span', 'nm', name);
     if (side === 'h') { d.appendChild(label); d.appendChild(mark); }
@@ -1156,22 +1357,21 @@ function showAsean() {
 async function showRound() {
   const token = ++state.token;
   const cfg = LEAGUES[state.key];
-  const rw = (cfg.roundWord || 'VÒNG').toLowerCase();
-  const Rw = rw.charAt(0).toUpperCase() + rw.slice(1);
+  const rt = roundTextOf(cfg, state.round);
   renderControls();
   showSkeleton();
   try {
     const evs = await getRound(cfg, state.season, state.round);
     if (token !== state.token) return;
     if (!evs.length) {
-      showNotice(`${Rw} ${state.round} chưa có dữ liệu`,
-        `Mùa ${state.season} của ${cfg.name} chưa cập nhật ${rw} này. Thử ${rw} khác hoặc đổi mùa ở góc phải.`);
+      showNotice(`${rt} chưa có dữ liệu`,
+        `Mùa ${state.season} của ${cfg.name} chưa cập nhật phần này. Chọn mục khác trong ô bên trên hoặc đổi mùa ở góc phải.`);
       return;
     }
     renderMatches([...evs].sort(byKick), null);
   } catch (e) {
     if (token !== state.token) return;
-    showNotice(`Không tải được ${rw} ${state.round}`,
+    showNotice(`Không tải được ${rt.toLowerCase()}`,
       'Kiểm tra kết nối mạng rồi bấm Tải lại. Nếu vẫn lỗi, TheSportsDB có thể đang giới hạn truy cập.',
       showRound);
   }
@@ -1180,47 +1380,82 @@ async function showRound() {
 async function showFocus() {
   const token = ++state.token;
   const cfg = LEAGUES[state.key];
+  const teams = cfg.sources.map(s => s.team);
   renderControls();
 
   const box = $('#fixtures');
   box.innerHTML = '';
   const prog = el('div', 'progress');
-  const lab = el('span', null, 'Đang quét lịch cả mùa 01/' + cfg.rounds);
+  const lab = el('span', null, 'Đang quét lịch tuyển và CLB…');
   const bar = el('div', 'bar');
   const fill = el('i');
   bar.appendChild(fill);
   prog.appendChild(lab); prog.appendChild(bar);
   box.appendChild(prog);
+  const holder = el('div');
+  box.appendChild(holder);
   const sk = el('div', 'skeleton');
   for (let i = 0; i < 4; i++) sk.appendChild(el('div', 'sk-row'));
   box.appendChild(sk);
 
-  try {
-    const matches = await loadFocusSeason(state.key, state.season, (done, total) => {
-      if (token !== state.token) return;
-      lab.textContent = `Đang quét lịch cả mùa ${pad2(done)}/${total}`;
-      fill.style.width = (done / total * 100) + '%';
-    });
+  const paint = ({ matches, used }, finished) => {
     if (token !== state.token) return;
+    sk.remove();
 
-    if (!matches.length) {
-      showNotice('Chưa có lịch Al-Nassr mùa ' + state.season,
-        'Nguồn dữ liệu chưa công bố lịch mùa này. Đổi sang mùa trước ở góc phải để xem lại toàn bộ trận đã đá.');
+    // Bản quét có thể tìm ra trận sớm hơn ô trên cùng (vd trận tuyển) -> cập nhật lại
+    const now = Date.now();
+    const soonest = matches.find(m => { const k = kickoff(m); return k && k.getTime() > now; });
+    const shown = nextCache.get(state.key);
+    const shownAt = shown && kickoff(shown) ? kickoff(shown).getTime() : Infinity;
+    if (soonest && kickoff(soonest).getTime() < shownAt) {
+      nextCache.set(state.key, soonest);
+      renderNextPanel(soonest, state.key);
+    }
+
+    const list = state.filter === 'all' ? matches : matches.filter(m => m._src === state.filter);
+    holder.innerHTML = '';
+
+    const notes = [];
+    for (const u of used) {
+      if (u.failed) notes.push(`${u.chip}: thiếu ${u.failed} vòng do bị giới hạn tốc độ`);
+      else if (!u.latest) notes.push(`${u.chip}: đang xem mùa ${u.season}`);
+      else if (u.partial) notes.push(`${u.chip}: chỉ quét các vòng gần nhất`);
+    }
+    if (finished && notes.length) {
+      const n = el('div', 'notice');
+      n.appendChild(el('b', null, 'Vài giới hạn về dữ liệu'));
+      n.appendChild(el('div', null, notes.join(' · ') +
+        '. Ô "Trận kế tiếp" phía trên vẫn lấy trận sắp đá thật ở mọi giải đấu.'));
+      holder.appendChild(n);
+    }
+
+    if (!list.length) {
+      if (!finished) return;
+      const n = el('div', 'notice');
+      n.appendChild(el('b', null, 'Chưa có lịch nào'));
+      n.appendChild(el('div', null, 'Bấm "Tất cả" để xem toàn bộ, hoặc bấm ⟳ để tải lại.'));
+      holder.appendChild(n);
       return;
     }
+    renderMatches(list, teams, holder);
+  };
 
-    renderMatches(matches, cfg.focusTeam);
-
-    if (state.season !== cfg.seasons[0]) {
-      const n = el('div', 'notice');
-      n.appendChild(el('b', null, 'Đang xem mùa ' + state.season));
-      n.appendChild(el('div', null,
-        `Saudi Pro League chưa công bố lịch mùa ${cfg.seasons[0]} trên TheSportsDB. Ô "Trận kế tiếp" phía trên vẫn hiện trận sắp đá của Al-Nassr ở mọi giải đấu.`));
-      $('#fixtures').prepend(n);
-    }
+  try {
+    const out = await loadFocusAll(cfg,
+      (done, total) => {
+        if (token !== state.token) return;
+        lab.textContent = `Đang quét ${pad2(done)}/${total} vòng`;
+        fill.style.width = (done / total * 100) + '%';
+      },
+      partial => paint(partial, false));
+    if (token !== state.token) return;
+    prog.remove();
+    paint(out, true);
   } catch (e) {
     if (token !== state.token) return;
-    showNotice('Không quét được lịch Al-Nassr', 'Kiểm tra kết nối mạng rồi bấm Tải lại.', showFocus);
+    showNotice('Không quét được lịch',
+      'TheSportsDB giới hạn 30 request/phút cho khoá miễn phí. Đợi khoảng một phút rồi bấm Tải lại.',
+      showFocus);
   }
 }
 
@@ -1238,6 +1473,7 @@ async function selectLeague(key) {
   document.querySelectorAll('.tab').forEach(b => {
     b.setAttribute('aria-selected', String(b.dataset.key === key));
   });
+  centerTab(key);
 
   const cfg = LEAGUES[key];
 
@@ -1251,15 +1487,16 @@ async function selectLeague(key) {
   $('#controls').innerHTML = '';
   showSkeleton(3);
 
+  if (cfg.mode === 'focus') {
+    getNextEvent(key).then(ev => { if (state.key === key) renderNextPanel(ev, key); });
+    showFocus();
+    return;
+  }
+
   state.season = await resolveSeason(key);
   getNextEvent(key).then(ev => { if (state.key === key) renderNextPanel(ev, key); });
-
-  if (cfg.focusTeam) {
-    showFocus();
-  } else {
-    state.round = await currentRound(key, state.season);
-    showRound();
-  }
+  state.round = await currentRound(key, state.season);
+  showRound();
 }
 
 /* ================================================================
