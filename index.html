@@ -45,6 +45,7 @@
 }
 html[data-league="asean"]  { --accent:#2f7cf6; }
 html[data-league="cl"]     { --accent:#6c7bff; }
+html[data-league="supercup"]{ --accent:#ff5c9d; }
 html[data-league="bundes"] { --accent:#e5253f; }
 html[data-league="ligue1"] { --accent:#00c2d4; }
 html[data-league="epl"]    { --accent:#b14bf4; }
@@ -79,6 +80,7 @@ html[data-theme="light"]{
 }
 html[data-theme="light"][data-league="asean"]  { --accent:#0b57d0; }
 html[data-theme="light"][data-league="cl"]     { --accent:#4453d6; }
+html[data-theme="light"][data-league="supercup"]{ --accent:#c22a6b; }
 html[data-theme="light"][data-league="bundes"] { --accent:#c31730; }
 html[data-theme="light"][data-league="ligue1"] { --accent:#0a8fa0; }
 html[data-theme="light"][data-league="epl"]    { --accent:#7b2ff2; }
@@ -148,53 +150,56 @@ img{ display:block; }
    TABS
    ============================================================ */
 .tabbar{
-  position:relative;
+  display:flex; align-items:stretch; gap:2px;
   border-bottom:1px solid var(--rule);
   margin-bottom:20px;
 }
 .tabs{
-  display:flex; gap:2px;
+  flex:1 1 auto; min-width:0;
+  display:flex; gap:3px;
   overflow-x:auto; scrollbar-width:none;
   scroll-behavior:smooth;
 }
 .tabs::-webkit-scrollbar{ display:none; }
 
+/* Mũi tên nằm CẠNH thanh tab chứ không đè lên, nên không che mất tab để bấm.
+   Khi hết chỗ cuộn thì mờ đi nhưng vẫn giữ chỗ -> layout không giật. */
 .tabnav{
-  position:absolute; top:0; bottom:0; width:46px;
-  display:none; align-items:center;
-  border:0; cursor:pointer; z-index:2;
+  flex:none; width:34px;
+  display:flex; align-items:center; justify-content:center;
+  appearance:none; border:0; background:none; cursor:pointer;
   color:var(--ink-faint);
-  font-family:var(--f-mono); font-size:11px;
-  transition:color .15s ease;
+  font-family:var(--f-mono); font-size:14px; line-height:1;
+  opacity:0; pointer-events:none;
+  transition:opacity .2s ease, color .15s ease;
 }
-.tabnav.on{ display:flex; }
-.tabnav:hover{ color:var(--ink); }
-.tabnav.left{
-  left:0; justify-content:flex-start; padding-left:2px;
-  background:linear-gradient(90deg, var(--board) 58%, transparent);
-}
-.tabnav.right{
-  right:0; justify-content:flex-end; padding-right:2px;
-  background:linear-gradient(270deg, var(--board) 58%, transparent);
-}
-/* Máy cảm ứng vuốt được rồi, không cần mũi tên che chỗ */
+.tabnav.on{ opacity:1; pointer-events:auto; }
+.tabnav:hover{ color:var(--accent); }
+
+/* Máy cảm ứng vuốt được rồi, bỏ mũi tên để nhường chỗ cho tab */
 @media (hover:none){
-  .tabnav.on{ display:none; }
+  .tabnav{ display:none; }
 }
 
 .tab{
   appearance:none; background:none; border:0; cursor:pointer;
   font-family:var(--f-display);
-  font-size:clamp(15px,4vw,18px);
-  font-weight:600; letter-spacing:.09em; text-transform:uppercase;
-  color:var(--ink-faint);
-  padding:12px 15px 11px;
+  font-size:clamp(16px,4.2vw,19px);
+  font-weight:600; letter-spacing:.075em; text-transform:uppercase;
+  color:var(--ink-dim);
+  padding:14px 16px 11px;
+  min-height:50px;
   white-space:nowrap;
   border-bottom:3px solid transparent;
-  transition:color .18s ease, border-color .18s ease;
+  border-radius:4px 4px 0 0;
+  transition:color .18s ease, background-color .18s ease, border-color .18s ease;
 }
-.tab:hover{ color:var(--ink-dim); }
-.tab[aria-selected="true"]{ color:var(--ink); border-bottom-color:var(--accent); }
+.tab:hover{ color:var(--ink); background:var(--hover); }
+.tab[aria-selected="true"]{
+  color:var(--ink);
+  background:var(--board-2);
+  border-bottom-color:var(--accent);
+}
 
 /* ============================================================
    SIGNATURE — bảng lật trận kế tiếp
@@ -443,9 +448,40 @@ span.fl{ flex:none; line-height:1; }
   padding:3px 7px; border-radius:2px; white-space:nowrap;
   border:1px solid var(--rule); color:var(--ink-faint);
 }
-.m-status.live{ color:var(--live); border-color:var(--live); }
 .m-status.done{ color:var(--ink-dim); }
 .m-status.off{ color:var(--off); border-color:var(--off); }
+
+/* ============================================================
+   THANH BÁO ĐANG LÀM MỚI
+   ============================================================ */
+.livebar{ display:none; }
+.livebar.on{
+  display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+  margin-top:12px; padding:8px 12px;
+  border:1px solid var(--live); border-radius:3px;
+  background:var(--board-2);
+  font-family:var(--f-mono); font-size:10.5px;
+  letter-spacing:.11em; text-transform:uppercase;
+  color:var(--live);
+}
+.lv-dot{
+  width:7px; height:7px; border-radius:50%; flex:none;
+  background:var(--live); animation:pulse 1.6s ease-in-out infinite;
+}
+.lv-at{ margin-left:auto; color:var(--ink-faint); }
+@keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+
+.m-status.live{ color:var(--live); border-color:var(--live); }
+.m-status.live::before{
+  content:""; display:inline-block; vertical-align:middle;
+  width:5px; height:5px; border-radius:50%; margin-right:5px;
+  background:var(--live); animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes scoreflash{
+  0%{ background:var(--live); border-color:var(--live); color:var(--board); }
+  100%{ background:var(--board-2); }
+}
+.m-score.flash{ animation:scoreflash 1.4s ease; }
 
 /* ============================================================
    TRẠNG THÁI
@@ -544,10 +580,12 @@ span.fl{ flex:none; line-height:1; }
 
   <div class="controls" id="controls"></div>
 
+  <div class="livebar" id="livebar" aria-live="polite"></div>
+
   <main id="fixtures" aria-live="polite"></main>
 
   <footer class="foot">
-    ASEAN Cup 2026: lịch cố định theo công bố của ban tổ chức.<br>
+    ASEAN Cup 2026: lịch cố định theo công bố của ban tổ chức, tỉ số lấy từ TheSportsDB.<br>
     Các giải còn lại lấy từ <a href="https://www.thesportsdb.com" target="_blank" rel="noopener">TheSportsDB</a> (free API).<br>
     Mọi giờ đều là giờ Việt Nam (GMT+7). Lịch có thể thay đổi theo sắp xếp của ban tổ chức.
   </footer>
@@ -563,15 +601,17 @@ const TZ  = 'Asia/Ho_Chi_Minh';
 
 const LEAGUES = {
   asean:  { id:'asean', tab:'ASEAN Cup',    name:'ASEAN Cup 2026', mode:'static', focusTeam:'Việt Nam' },
-  cl:     { id:'4480',  tab:'Champions League', name:'UEFA Champions League',
+  cl:     { id:'4480',  tab:'Cúp C1',      name:'UEFA Champions League',
             seasons:['2026-2027','2025-2026'],
             // C1 không đánh số vòng liên tục: vòng loại là 400, knock-out là 125/150/200
             roundList:[[400,'VÒNG LOẠI'],
                        [1,'LƯỢT 1'],[2,'LƯỢT 2'],[3,'LƯỢT 3'],[4,'LƯỢT 4'],
                        [5,'LƯỢT 5'],[6,'LƯỢT 6'],[7,'LƯỢT 7'],[8,'LƯỢT 8'],
                        [125,'TỨ KẾT'],[150,'BÁN KẾT'],[200,'CHUNG KẾT']] },
-  epl:    { id:'4328',  tab:'Ngoại hạng Anh', name:'Ngoại Hạng Anh', rounds:38, seasons:['2026-2027','2025-2026'] },
-  seriea: { id:'4332',  tab:'Serie A',      name:'Serie A',        rounds:38, seasons:['2026-2027','2025-2026'] },
+  supercup:{ id:'4512', tab:'Siêu cúp',   name:'Siêu cúp châu Âu',
+            // Mỗi mùa đúng 1 trận, mùa ghi theo 1 năm ("2026"), vòng đánh số 200
+            seasons:['2026','2025'], roundList:[[200,'CHUNG KẾT']] },
+  epl:    { id:'4328',  tab:'Ngoại hạng Anh', name:'Ngoại Hạng Anh', rounds:38, seasons:['2026-2027','2025-2026'] },  seriea: { id:'4332',  tab:'Serie A',      name:'Serie A',        rounds:38, seasons:['2026-2027','2025-2026'] },
   laliga: { id:'4335',  tab:'La Liga',      name:'La Liga',        rounds:38, seasons:['2026-2027','2025-2026'] },
   bundes: { id:'4331',  tab:'Bundesliga',   name:'Bundesliga',     rounds:34, seasons:['2026-2027','2025-2026'] },
   ligue1: { id:'4334',  tab:'Ligue 1',      name:'Ligue 1',        rounds:34, seasons:['2026-2027','2025-2026'] },
@@ -601,6 +641,17 @@ const ISO = {
   'Việt Nam':'vn', 'Singapore':'sg', 'Indonesia':'id', 'Campuchia':'kh', 'Timor-Leste':'tl',
   'Thái Lan':'th', 'Malaysia':'my', 'Philippines':'ph', 'Myanmar':'mm', 'Lào':'la'
 };
+
+// Tên tiếng Anh — TheSportsDB dùng tên này, cần để đối chiếu tỉ số về đúng trận
+const EN = {
+  'Việt Nam':'Vietnam', 'Singapore':'Singapore', 'Indonesia':'Indonesia',
+  'Campuchia':'Cambodia', 'Timor-Leste':'Timor-Leste', 'Thái Lan':'Thailand',
+  'Malaysia':'Malaysia', 'Philippines':'Philippines', 'Myanmar':'Myanmar', 'Lào':'Laos'
+};
+
+// ID giải ASEAN trên TheSportsDB. Để null thì trang tự dò khi chạy.
+// Nếu sếp biết chính xác: vào thesportsdb.com tìm giải, số trong URL chính là ID.
+let aseanLeagueId = null;
 
 const ASEAN_GROUPS = {
   A: ['Việt Nam', 'Singapore', 'Indonesia', 'Campuchia', 'Timor-Leste'],
@@ -790,11 +841,13 @@ function readHash() {
 /* ================================================================
    DỮ LIỆU — TheSportsDB
    ================================================================ */
-async function getRound(cfg, season, round) {
+async function getRound(cfg, season, round, force) {
   const k = `${cfg.id}|${season}|${round}`;
-  if (roundCache.has(k)) return roundCache.get(k);
+  if (!force && roundCache.has(k)) return roundCache.get(k);
   const j = await apiGet(`/eventsround.php?id=${cfg.id}&r=${round}&s=${season}`);
-  const evs = (j && j.events) || [];
+  // Gắn nguồn vào từng trận để lát nữa biết làm mới ở đâu
+  const evs = ((j && j.events) || []).map(e =>
+    Object.assign(e, { _lg: cfg.id, _ss: season, _rd: round }));
   roundCache.set(k, evs);
   return evs;
 }
@@ -803,9 +856,10 @@ async function getRound(cfg, season, round) {
 async function resolveSeasonOf(src) {
   const ck = 'season:' + src.id;
   if (seasonCache.has(ck)) return seasonCache.get(ck);
+  const r0 = src.roundList ? src.roundList[0][0] : 1;   // Siêu cúp bắt đầu ở vòng 200
   for (const s of src.seasons) {
     try {
-      const evs = await getRound(src, s, 1);
+      const evs = await getRound(src, s, r0);
       if (evs.length) { seasonCache.set(ck, s); return s; }
     } catch (_) { /* thử mùa kế tiếp */ }
   }
@@ -954,6 +1008,7 @@ function aseanEvents() {
     strStatus: 'NS', intHomeScore: null, intAwayScore: null,
     strPostponed: 'no', strLeague: 'ASEAN Cup 2026',
     _vnLocal: true,
+    _asean: true,
     _tag: m.g ? 'BẢNG ' + m.g : (m.s || '').toUpperCase(),
     _group: m.g || null,
     _timeLabel: m.t ? null : 'CHƯA CÓ',
@@ -962,6 +1017,196 @@ function aseanEvents() {
   }));
   return _aseanCache;
 }
+
+/* ================================================================
+   TỰ LÀM MỚI TỈ SỐ
+   Khoá free của TheSportsDB KHÔNG có endpoint livescore (đó là API v2,
+   chỉ dành cho Premium). Nên ở đây ta hỏi lại chính vòng đang xem mỗi
+   phút và cập nhật tại chỗ — tỉ số về nhanh hay chậm phụ thuộc vào tốc
+   độ TheSportsDB cập nhật kho dữ liệu của họ.
+   ================================================================ */
+const LIVE_EVERY  = 60000;         // 60 giây một lần
+const LIVE_WINDOW = 2.75 * 3600e3; // coi là đang đá trong 2h45 kể từ giờ bóng lăn
+
+let shownEvents = [];   // các trận đang hiển thị trên màn hình
+let liveTimer = null;
+
+/** Trận này có đang trong khung giờ thi đấu không? */
+function isLiveNow(ev) {
+  if (!ev._lg && !ev._asean) return false;   // dữ liệu không có nguồn thì bỏ qua
+  const ko = kickoff(ev);
+  if (!ko || !hasTime(ev)) return false;
+  const k = statusOf(ev).k;
+  if (k === 'done' || k === 'off') return false;
+  const d = Date.now() - ko.getTime();
+  return d >= -60000 && d <= LIVE_WINDOW;
+}
+
+function setLiveBar(on, at, n) {
+  const b = $('#livebar');
+  b.innerHTML = '';
+  if (!on) { b.classList.remove('on'); return; }
+  b.classList.add('on');
+  b.appendChild(el('span', 'lv-dot'));
+  b.appendChild(el('span', 'lv-txt', 'Đang có trận diễn ra · tự làm mới mỗi phút'));
+  if (at) b.appendChild(el('span', 'lv-at', 'Cập nhật ' + fmtTime.format(at) + (n ? ` · ${n} thay đổi` : '')));
+}
+
+/** Ghi tỉ số mới vào đúng dòng đang hiển thị, không vẽ lại cả trang. */
+function applyLive(evs) {
+  let changed = 0;
+  for (const ev of evs) {
+    const row = document.querySelector(`.match[data-ev="${ev.idEvent}"]`);
+    if (!row) continue;
+
+    const hs = ev.intHomeScore, as = ev.intAwayScore;
+    const scored = hs !== null && hs !== undefined && hs !== '';
+    const txt = scored ? `${hs} – ${as}` : '–';
+    const sc = row.querySelector('.m-score');
+    if (sc && sc.textContent !== txt) {
+      sc.textContent = txt;
+      sc.classList.toggle('pending', !scored);
+      sc.classList.remove('flash');
+      void sc.offsetWidth;
+      sc.classList.add('flash');
+      changed++;
+    }
+
+    const st = statusOf(ev);
+    const el0 = row.querySelector('.m-status');
+    if (el0 && el0.textContent !== st.t) { el0.textContent = st.t; el0.className = 'm-status ' + st.k; }
+
+    // cập nhật cả bản trong bộ nhớ để vòng sau biết trận đã kết thúc
+    const mine = shownEvents.find(x => x.idEvent === ev.idEvent);
+    if (mine) { mine.intHomeScore = hs; mine.intAwayScore = as; mine.strStatus = ev.strStatus; }
+  }
+  return changed;
+}
+
+async function refreshLive() {
+  if (document.hidden) return;
+  const live = shownEvents.filter(isLiveNow);
+  if (!live.length) { stopLive(); setLiveBar(false); return; }
+
+  let n = 0;
+
+  // Tab ASEAN đi đường riêng: lịch tĩnh, tỉ số hỏi theo ngày
+  if (live.some(e => e._asean)) {
+    try { n += await loadAseanScores(); } catch (_) { /* lần sau thử lại */ }
+  }
+
+  // Gom theo vòng: mỗi vòng chỉ tốn đúng 1 request
+  const groups = new Map();
+  for (const ev of live) if (ev._lg) groups.set(`${ev._lg}|${ev._ss}|${ev._rd}`, ev);
+
+  for (const ev of groups.values()) {
+    try {
+      const fresh = await getRound({ id: ev._lg }, ev._ss, ev._rd, true);
+      n += applyLive(fresh);
+    } catch (_) { /* lần sau thử lại */ }
+  }
+  setLiveBar(true, new Date(), n);
+}
+
+function stopLive() {
+  if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+}
+
+/** Chỉ bật hẹn giờ khi thật sự có trận đang đá. */
+function armLive() {
+  stopLive();
+  if (!shownEvents.some(isLiveNow)) { setLiveBar(false); return; }
+  setLiveBar(true, null, 0);
+  liveTimer = setInterval(refreshLive, LIVE_EVERY);
+}
+
+// Ẩn tab thì ngừng gọi API, quay lại thì làm mới ngay
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && liveTimer) refreshLive();
+});
+
+/* ================================================================
+   TỈ SỐ ASEAN CUP
+   Lịch là nhập cứng, nhưng tỉ số thì hỏi TheSportsDB.
+   Lần đầu hỏi theo TÊN TRẬN (searchevents), lấy luôn idLeague trong kết
+   quả trả về; từ đó về sau dùng eventsday cho rẻ (1 request mỗi ngày).
+   ================================================================ */
+const aseanScoreCache = new Map();   // 'yyyy-mm-dd' -> [event thô từ API]
+
+function aseanDates(upTo) {
+  return [...new Set(aseanEvents().filter(e => e.strTimestamp).map(e => e.dateEvent))]
+    .filter(d => d <= upTo).sort();
+}
+
+/** Đối chiếu trận từ API về đúng dòng tĩnh, trả về dạng applyLive hiểu được. */
+function mergeAsean(apiEvents) {
+  const out = [];
+  const mine = aseanEvents();
+  for (const api of apiEvents) {
+    const h = norm(api.strHomeTeam), a = norm(api.strAwayTeam);
+    const hit = mine.find(e =>
+      e.dateEvent === api.dateEvent &&
+      norm(EN[e.strHomeTeam] || e.strHomeTeam) === h &&
+      norm(EN[e.strAwayTeam] || e.strAwayTeam) === a);
+    if (!hit) continue;
+    out.push({
+      idEvent: hit.idEvent,
+      intHomeScore: api.intHomeScore, intAwayScore: api.intAwayScore,
+      strStatus: api.strStatus, strPostponed: api.strPostponed
+    });
+  }
+  return out;
+}
+
+/** Lấy tỉ số cho một ngày. Trả về mảng event thô. */
+async function aseanDay(date, force) {
+  if (!force && aseanScoreCache.has(date)) return aseanScoreCache.get(date);
+  let evs = [];
+
+  if (aseanLeagueId) {
+    try {
+      const j = await apiGet(`/eventsday.php?d=${date}&l=${aseanLeagueId}`);
+      evs = (j && j.events) || [];
+    } catch (_) { /* thử lại lần sau */ }
+  } else {
+    // Chưa biết ID: hỏi theo tên từng trận trong ngày (mỗi ngày chỉ 2 trận)
+    const todays = aseanEvents().filter(e => e.dateEvent === date && e.strTimestamp);
+    for (const m of todays) {
+      const q = `${EN[m.strHomeTeam] || m.strHomeTeam}_vs_${EN[m.strAwayTeam] || m.strAwayTeam}`;
+      try {
+        const j = await apiGet('/searchevents.php?e=' + encodeURIComponent(q.replace(/\s+/g, '_')));
+        const list = (j && (j.event || j.events)) || [];
+        const ev = list.find(e => e.dateEvent === date) || null;
+        if (ev) {
+          evs.push(ev);
+          if (ev.idLeague && !aseanLeagueId) aseanLeagueId = ev.idLeague;  // dò được rồi
+        }
+      } catch (_) { /* bỏ qua trận này */ }
+    }
+  }
+
+  if (evs.length) aseanScoreCache.set(date, evs);
+  return evs;
+}
+
+/** Nạp tỉ số cho các ngày đã qua + hôm nay, rồi vẽ vào bảng. */
+async function loadAseanScores() {
+  const today = fmtKey.format(new Date());
+  const dates = aseanDates(today);
+  if (!dates.length) return 0;
+
+  // Ngày cũ đã có kết quả thì thôi; hôm nay thì luôn hỏi lại
+  const need = dates.filter(d => d === today || !aseanScoreCache.has(d)).slice(-6);
+  for (const d of need) {
+    await aseanDay(d, d === today);
+    await sleep(120);
+  }
+
+  const all = [];
+  for (const d of dates) if (aseanScoreCache.has(d)) all.push(...aseanScoreCache.get(d));
+  return applyLive(mergeAsean(all));
+}
+
 
 /* ================================================================
    HIỂN THỊ — TABS
@@ -989,19 +1234,23 @@ function updateTabNav() {
   $('#tabNext').classList.toggle('on', t.scrollLeft < max - 4);
 }
 
-/** Kéo tab đang chọn vào giữa khung (chỉ cuộn ngang, không đụng trang). */
+/** Kéo tab đang chọn vào giữa khung. Dùng toạ độ thật nên không phụ thuộc
+ *  vào việc thanh cha có position:relative hay không. */
 function centerTab(key) {
   const t = $('#tabs');
   const b = t.querySelector(`.tab[data-key="${key}"]`);
   if (!b) return;
-  const to = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2;
+  const tr = t.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const to = t.scrollLeft + (br.left - tr.left) - (tr.width - br.width) / 2;
   t.scrollTo({ left: Math.max(0, to), behavior: 'smooth' });
 }
 
+const tabStep = () => Math.max(160, $('#tabs').clientWidth * 0.7);
+
 $('#tabs').addEventListener('scroll', updateTabNav, { passive: true });
 window.addEventListener('resize', updateTabNav);
-$('#tabPrev').onclick = () => $('#tabs').scrollBy({ left: -200, behavior: 'smooth' });
-$('#tabNext').onclick = () => $('#tabs').scrollBy({ left: 200, behavior: 'smooth' });
+$('#tabPrev').onclick = () => $('#tabs').scrollBy({ left: -tabStep(), behavior: 'smooth' });
+$('#tabNext').onclick = () => $('#tabs').scrollBy({ left:  tabStep(), behavior: 'smooth' });
 // Font tải xong thì bề rộng tab đổi, tính lại
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabNav);
 
@@ -1140,7 +1389,7 @@ function renderControls() {
   const list = roundsOf(cfg);
   const at = list.indexOf(state.round);
 
-  if (!isFocus) {
+  if (!isFocus && list.length > 1) {
     const prev = el('button', 'ctrl-btn', '◀');
     prev.type = 'button'; prev.title = 'Vòng trước';
     prev.setAttribute('aria-label', 'Vòng trước');
@@ -1207,6 +1456,7 @@ function renderControls() {
    ================================================================ */
 function matchRow(ev, focusTeam) {
   const row = el('div', 'match');
+  if (ev.idEvent) row.dataset.ev = ev.idEvent;
   const ko = kickoff(ev);
   const st = statusOf(ev);
 
@@ -1254,6 +1504,8 @@ function matchRow(ev, focusTeam) {
 function renderMatches(list, focusTeam, target) {
   const box = target || $('#fixtures');
   if (!target) box.innerHTML = '';
+  shownEvents = list.slice();
+  armLive();
   if (!list.length) return;
 
   const todayKey = fmtKey.format(new Date());
@@ -1288,6 +1540,8 @@ function showSkeleton(n = 5) {
 function showNotice(title, text, retry) {
   const box = $('#fixtures');
   box.innerHTML = '';
+  shownEvents = [];
+  stopLive(); setLiveBar(false);
   const n = el('div', 'notice');
   n.appendChild(el('b', null, title));
   n.appendChild(el('div', null, text));
@@ -1349,6 +1603,12 @@ function showAsean() {
   const holder = el('div');
   box.appendChild(holder);
   renderMatches([...list].sort(byKick), 'Việt Nam', holder);
+
+  // Nạp tỉ số cho các trận đã đá / đang đá (chạy nền, không chặn giao diện)
+  const tok = state.token;
+  loadAseanScores().catch(() => {}).then(() => {
+    if (state.token === tok && shownEvents.some(isLiveNow)) armLive();
+  });
 }
 
 /* ================================================================
@@ -1467,6 +1727,8 @@ async function selectLeague(key) {
   state.key = key;
   state.token++;
   state.filter = 'all';
+  shownEvents = [];
+  stopLive(); setLiveBar(false);
   document.documentElement.dataset.league = key;
   writeHash();
 
