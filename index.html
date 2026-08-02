@@ -601,13 +601,7 @@ const TZ  = 'Asia/Ho_Chi_Minh';
 
 const LEAGUES = {
   asean:  { id:'asean', tab:'ASEAN Cup',    name:'ASEAN Cup 2026', mode:'static', focusTeam:'Việt Nam' },
-  cl:     { id:'4480',  tab:'Cúp C1',      name:'UEFA Champions League',
-            seasons:['2026-2027','2025-2026'],
-            // C1 không đánh số vòng liên tục: vòng loại là 400, knock-out là 125/150/200
-            roundList:[[400,'VÒNG LOẠI'],
-                       [1,'LƯỢT 1'],[2,'LƯỢT 2'],[3,'LƯỢT 3'],[4,'LƯỢT 4'],
-                       [5,'LƯỢT 5'],[6,'LƯỢT 6'],[7,'LƯỢT 7'],[8,'LƯỢT 8'],
-                       [125,'TỨ KẾT'],[150,'BÁN KẾT'],[200,'CHUNG KẾT']] },
+  cl:     { id:'4480',  tab:'Cúp C1',      name:'UEFA Champions League', mode:'agg' },
   supercup:{ id:'4512', tab:'Siêu cúp',   name:'Siêu cúp châu Âu',
             // Mỗi mùa đúng 1 trận, mùa ghi theo 1 năm ("2026"), vòng đánh số 200
             seasons:['2026','2025'], roundList:[[200,'CHUNG KẾT']] },
@@ -618,13 +612,11 @@ const LEAGUES = {
   nations:{ id:'4490',  tab:'Nations League', name:'UEFA Nations League', rounds:6, roundWord:'LƯỢT',
             seasons:['2026-2027','2024-2025'] },
   cr7:    { id:'cr7', tab:'Ronaldo', name:'Ronaldo', mode:'focus', focusTeam:'Ronaldo',
-            // Tuyển quốc gia quét TRƯỚC (chỉ 6 vòng) để chắc chắn có dữ liệu trước khi
-            // chạm trần 30 request/phút của TheSportsDB. CLB quét cửa sổ 12 vòng gần nhất.
+            // Lấy lịch theo GIẢI (eventsnextleague/pastleague, không bị giới hạn "sân nhà"
+            // như endpoint theo đội) rồi lọc ra đội cần. Mỗi nguồn chỉ tốn 2 request.
             sources:[
-              { key:'country', id:'4490', label:'BỒ ĐÀO NHA', chip:'Bồ Đào Nha',
-                team:'Portugal', rounds:6, seasons:['2026-2027','2024-2025'] },
-              { key:'club',    id:'4668', label:'AL-NASSR',    chip:'Al-Nassr',
-                team:'Al-Nassr', teamId:'136022', rounds:34, scan:12, seasons:['2026-2027','2025-2026'] }
+              { key:'country', id:'4490', label:'BỒ ĐÀO NHA', chip:'Bồ Đào Nha', team:'Portugal' },
+              { key:'club',    id:'4668', label:'AL-NASSR',   chip:'Al-Nassr',  team:'Al-Nassr' }
             ] }
 };
 
@@ -852,6 +844,28 @@ async function getRound(cfg, season, round, force) {
   return evs;
 }
 
+/** Lịch một giải theo kiểu "sắp tới + vừa đá": eventsnextleague + eventspastleague.
+ *  Hai endpoint này KHÔNG bị giới hạn "chỉ sân nhà" như endpoint theo đội, và
+ *  không cần biết số vòng — hợp cho giải nhiều giai đoạn như C1. Chỉ 2 request. */
+async function leagueWindow(id, force) {
+  const ck = 'win:' + id;
+  if (!force && roundCache.has(ck)) return roundCache.get(ck);
+  const seen = new Map();
+  const pulls = [
+    apiGet(`/eventsnextleague.php?id=${id}`).catch(() => null),
+    apiGet(`/eventspastleague.php?id=${id}`).catch(() => null)
+  ];
+  const [nx, pv] = await Promise.all(pulls);
+  for (const j of [nx, pv]) {
+    for (const e of (j && j.events) || []) {
+      if (!seen.has(e.idEvent)) seen.set(e.idEvent, Object.assign(e, { _agg: id }));
+    }
+  }
+  const out = [...seen.values()];
+  if (out.length) roundCache.set(ck, out);
+  return out;
+}
+
 /** Chốt mùa cho một nguồn (giải hoặc source con): thử mùa mới trước, hết thì lùi. */
 async function resolveSeasonOf(src) {
   const ck = 'season:' + src.id;
@@ -879,13 +893,18 @@ async function getNextEvent(key) {
     const upcoming = aseanEvents().filter(e => { const k = kickoff(e); return k && k.getTime() > now; });
     ev = upcoming.find(e => norm(e.strHomeTeam) === want || norm(e.strAwayTeam) === want) || upcoming[0] || null;
   } else if (cfg.mode === 'focus') {
+    const now = Date.now();
     const cands = [];
     for (const src of cfg.sources) {
-      if (!src.teamId) continue;
       try {
-        const j = await apiGet(`/eventsnext.php?id=${src.teamId}`);
-        const e = ((j && j.events) || [])[0];
-        if (e) cands.push(Object.assign({}, e, { _tag: src.label, _src: src.key }));
+        const evs = await leagueWindow(src.id);
+        const want = norm(src.team);
+        for (const e of evs) {
+          if (norm(e.strHomeTeam).includes(want) || norm(e.strAwayTeam).includes(want)) {
+            const k = kickoff(e);
+            if (k && k.getTime() > now) cands.push(Object.assign({}, e, { _tag: src.label, _src: src.key }));
+          }
+        }
       } catch (_) { /* bỏ qua nguồn lỗi */ }
     }
     cands.sort(byKick);
@@ -915,30 +934,10 @@ async function currentRound(key, season) {
   return season === cfg.seasons[0] ? list[0] : list[list.length - 1];
 }
 
-/** Chọn dải vòng cần quét cho một nguồn, có giới hạn để không vượt 30 req/phút. */
-async function scanWindow(src, season) {
-  const all = [];
-  for (let i = 1; i <= src.rounds; i++) all.push(i);
-  if (!src.scan || src.scan >= src.rounds) return all;
-
-  let center = null;
-  if (season === src.seasons[0]) {
-    try {
-      const j = await apiGet(`/eventsnextleague.php?id=${src.id}`);
-      const ev = ((j && j.events) || [])[0];
-      if (ev && ev.intRound) center = parseInt(ev.intRound, 10);
-    } catch (_) { /* không có thì lấy các vòng cuối */ }
-  }
-  if (center) {
-    const first = clamp(center - 2, 1, Math.max(1, src.rounds - src.scan + 1));
-    return all.slice(first - 1, first - 1 + src.scan);
-  }
-  return all.slice(-src.scan);   // mùa đã kết thúc -> các vòng gần nhất
-}
-
-/** Quét mọi nguồn của tab Ronaldo. Xong nguồn nào vẽ ngay nguồn đó. */
-async function loadFocusAll(cfg, onProgress, onPartial) {
-  if (focusCache.has(cfg.id)) {
+/** Gộp lịch mọi nguồn của tab Ronaldo qua leagueWindow (2 request/nguồn).
+ *  Xong nguồn nào vẽ ngay nguồn đó. Không quét theo vòng nữa nên nhẹ và ổn định. */
+async function loadFocusAll(cfg, onPartial, force) {
+  if (!force && focusCache.has(cfg.id)) {
     const hit = focusCache.get(cfg.id);
     if (onPartial) onPartial(hit);
     return hit;
@@ -946,40 +945,20 @@ async function loadFocusAll(cfg, onProgress, onPartial) {
 
   const matches = [];
   const used = [];
-  const plans = [];
-  let total = 0;
 
   for (const src of cfg.sources) {
-    const season = await resolveSeasonOf(src);
-    const list = await scanWindow(src, season);
-    plans.push({ src, season, list });
-    total += list.length;
-    used.push({ chip: src.chip, season, latest: season === src.seasons[0],
-                partial: list.length < src.rounds, failed: 0 });
-  }
-
-  let done = 0;
-  const BATCH = 5;
-
-  for (const { src, season, list } of plans) {
     const want = norm(src.team);
-    const u = used.find(x => x.chip === src.chip);
+    let evs = [];
+    let ok = true;
+    try { evs = await leagueWindow(src.id, force); }
+    catch (_) { ok = false; }
 
-    for (let i = 0; i < list.length; i += BATCH) {
-      const jobs = list.slice(i, i + BATCH).map(r =>
-        getRound(src, season, r).catch(() => { u.failed++; return []; }));
-      const results = await Promise.all(jobs);
-      for (const evs of results) {
-        for (const ev of evs) {
-          if (norm(ev.strHomeTeam).includes(want) || norm(ev.strAwayTeam).includes(want)) {
-            matches.push(Object.assign({}, ev, { _tag: src.label, _src: src.key }));
-          }
-        }
+    for (const e of evs) {
+      if (norm(e.strHomeTeam).includes(want) || norm(e.strAwayTeam).includes(want)) {
+        matches.push(Object.assign({}, e, { _tag: src.label, _src: src.key }));
       }
-      done += jobs.length;
-      onProgress(done, total);
-      if (i + BATCH < list.length) await sleep(250);
     }
+    used.push({ chip: src.chip, ok, count: matches.filter(m => m._src === src.key).length });
 
     matches.sort(byKick);
     if (onPartial) onPartial({ matches: matches.slice(), used: used.slice() });
@@ -1035,7 +1014,7 @@ let liveTimer = null;
 
 /** Trận này có đang trong khung giờ thi đấu không? */
 function isLiveNow(ev) {
-  if (!ev._lg && !ev._asean) return false;   // dữ liệu không có nguồn thì bỏ qua
+  if (!ev._lg && !ev._asean && !ev._agg) return false;   // dữ liệu không có nguồn thì bỏ qua
   const ko = kickoff(ev);
   if (!ko || !hasTime(ev)) return false;
   const k = statusOf(ev).k;
@@ -1107,6 +1086,14 @@ async function refreshLive() {
       n += applyLive(fresh);
     } catch (_) { /* lần sau thử lại */ }
   }
+
+  // Giải kiểu "sắp tới + vừa đá" (C1, và các nguồn của tab Ronaldo): làm mới cả cửa sổ
+  const aggIds = new Set(live.filter(e => e._agg).map(e => e._agg));
+  for (const id of aggIds) {
+    try { n += applyLive(await leagueWindow(id, true)); }
+    catch (_) { /* lần sau thử lại */ }
+  }
+
   setLiveBar(true, new Date(), n);
 }
 
@@ -1364,6 +1351,23 @@ function renderControls() {
     return;
   }
 
+  if (cfg.mode === 'agg') {
+    for (const [val, lab] of [['all','Tất cả'],['up','Sắp tới'],['done','Đã đá']]) {
+      const b = el('button', 'chip', lab);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(state.filter === val));
+      b.onclick = () => { state.filter = val; showAgg(); };
+      c.appendChild(b);
+    }
+    c.appendChild(el('span', 'ctrl-spacer'));
+    const rl = el('button', 'ctrl-btn', '⟳');
+    rl.type = 'button'; rl.title = 'Tải lại';
+    rl.setAttribute('aria-label', 'Tải lại dữ liệu');
+    rl.onclick = () => { roundCache.delete('win:' + cfg.id); nextCache.delete(state.key); showAgg(); getNextEvent(state.key).then(ev => renderNextPanel(ev, state.key)); };
+    c.appendChild(rl);
+    return;
+  }
+
   if (cfg.sources) {
     const chips = [['all', 'Tất cả']].concat(cfg.sources.map(s => [s.key, s.chip]));
     for (const [val, lab] of chips) {
@@ -1378,7 +1382,8 @@ function renderControls() {
     rl.type = 'button'; rl.title = 'Tải lại';
     rl.setAttribute('aria-label', 'Tải lại dữ liệu');
     rl.onclick = () => {
-      roundCache.clear(); focusCache.clear(); nextCache.clear();
+      for (const s of cfg.sources) roundCache.delete('win:' + s.id);
+      focusCache.delete(cfg.id); nextCache.delete(state.key);
       showFocus();
       getNextEvent(state.key).then(ev => renderNextPanel(ev, state.key));
     };
@@ -1647,13 +1652,6 @@ async function showFocus() {
 
   const box = $('#fixtures');
   box.innerHTML = '';
-  const prog = el('div', 'progress');
-  const lab = el('span', null, 'Đang quét lịch tuyển và CLB…');
-  const bar = el('div', 'bar');
-  const fill = el('i');
-  bar.appendChild(fill);
-  prog.appendChild(lab); prog.appendChild(bar);
-  box.appendChild(prog);
   const holder = el('div');
   box.appendChild(holder);
   const sk = el('div', 'skeleton');
@@ -1677,47 +1675,84 @@ async function showFocus() {
     const list = state.filter === 'all' ? matches : matches.filter(m => m._src === state.filter);
     holder.innerHTML = '';
 
-    const notes = [];
-    for (const u of used) {
-      if (u.failed) notes.push(`${u.chip}: thiếu ${u.failed} vòng do bị giới hạn tốc độ`);
-      else if (!u.latest) notes.push(`${u.chip}: đang xem mùa ${u.season}`);
-      else if (u.partial) notes.push(`${u.chip}: chỉ quét các vòng gần nhất`);
-    }
-    if (finished && notes.length) {
-      const n = el('div', 'notice');
-      n.appendChild(el('b', null, 'Vài giới hạn về dữ liệu'));
-      n.appendChild(el('div', null, notes.join(' · ') +
-        '. Ô "Trận kế tiếp" phía trên vẫn lấy trận sắp đá thật ở mọi giải đấu.'));
-      holder.appendChild(n);
-    }
-
     if (!list.length) {
       if (!finished) return;
       const n = el('div', 'notice');
-      n.appendChild(el('b', null, 'Chưa có lịch nào'));
-      n.appendChild(el('div', null, 'Bấm "Tất cả" để xem toàn bộ, hoặc bấm ⟳ để tải lại.'));
+      n.appendChild(el('b', null, 'Chưa có lịch phù hợp'));
+      n.appendChild(el('div', null,
+        'Nguồn dữ liệu chỉ trả về ít trận quanh thời điểm hiện tại. Thử chip "Tất cả" hoặc bấm ⟳ để tải lại.'));
       holder.appendChild(n);
       return;
     }
     renderMatches(list, teams, holder);
+
+    if (finished) {
+      const failed = used.filter(u => !u.ok).map(u => u.chip);
+      const note = el('div', 'notice');
+      note.appendChild(el('b', null, 'Về dữ liệu tab này'));
+      let txt = 'Lịch lấy quanh thời điểm hiện tại (vài trận vừa đá và sắp đá) cho cả Al-Nassr lẫn tuyển Bồ Đào Nha.';
+      if (failed.length) txt = failed.join(', ') + ': tạm thời không tải được. ' + txt;
+      note.appendChild(el('div', null, txt));
+      holder.appendChild(note);
+    }
   };
 
   try {
-    const out = await loadFocusAll(cfg,
-      (done, total) => {
-        if (token !== state.token) return;
-        lab.textContent = `Đang quét ${pad2(done)}/${total} vòng`;
-        fill.style.width = (done / total * 100) + '%';
-      },
-      partial => paint(partial, false));
+    const out = await loadFocusAll(cfg, partial => paint(partial, false));
     if (token !== state.token) return;
-    prog.remove();
     paint(out, true);
   } catch (e) {
     if (token !== state.token) return;
-    showNotice('Không quét được lịch',
-      'TheSportsDB giới hạn 30 request/phút cho khoá miễn phí. Đợi khoảng một phút rồi bấm Tải lại.',
-      showFocus);
+    showNotice('Không tải được lịch',
+      'TheSportsDB có thể đang giới hạn tốc độ. Đợi khoảng một phút rồi bấm ⟳ để tải lại.', showFocus);
+  }
+}
+
+/* Giải kiểu "sắp tới + vừa đá" — dùng cho Cúp C1 (nhiều giai đoạn, số vòng lộn xộn).
+   Không cần chọn vòng: lấy thẳng lịch gần thời điểm hiện tại. */
+async function showAgg() {
+  const token = ++state.token;
+  const cfg = LEAGUES[state.key];
+  renderControls();
+  showSkeleton(5);
+
+  try {
+    const evs = await leagueWindow(cfg.id);
+    if (token !== state.token) return;
+    if (!evs.length) {
+      showNotice('Chưa có lịch', `${cfg.name} hiện chưa có trận nào trên nguồn dữ liệu. Bấm ⟳ để thử lại.`);
+      return;
+    }
+
+    const now = Date.now();
+    let list = evs.slice();
+    if (state.filter === 'up')   list = evs.filter(e => { const k = kickoff(e); return k && k.getTime() > now - 2.75 * 3600e3; });
+    if (state.filter === 'done') list = evs.filter(e => statusOf(e).k === 'done');
+
+    const box = $('#fixtures');
+    box.innerHTML = '';
+    const holder = el('div');
+    box.appendChild(holder);
+
+    if (!list.length) {
+      const n = el('div', 'notice');
+      n.appendChild(el('b', null, 'Không có trận'));
+      n.appendChild(el('div', null, 'Bộ lọc này chưa khớp trận nào. Bấm "Tất cả".'));
+      box.appendChild(n);
+      return;
+    }
+
+    renderMatches([...list].sort(byKick), null, holder);
+
+    // Ghi chú giai đoạn hiện tại của C1 (vòng loại tới đầu tháng 9, league phase từ 8/9)
+    const note = el('div', 'notice');
+    note.appendChild(el('b', null, 'Đang ở giai đoạn nào'));
+    note.appendChild(el('div', null,
+      'Hiện là vòng loại. Vòng bảng (league phase) bốc thăm 27/8 và khởi tranh 8/9 — khi có lịch sẽ tự hiện ở đây.'));
+    holder.appendChild(note);
+  } catch (e) {
+    if (token !== state.token) return;
+    showNotice('Không tải được lịch', 'Kiểm tra kết nối mạng rồi bấm ⟳ để thử lại.', showAgg);
   }
 }
 
@@ -1754,6 +1789,12 @@ async function selectLeague(key) {
   if (cfg.mode === 'focus') {
     getNextEvent(key).then(ev => { if (state.key === key) renderNextPanel(ev, key); });
     showFocus();
+    return;
+  }
+
+  if (cfg.mode === 'agg') {
+    getNextEvent(key).then(ev => { if (state.key === key) renderNextPanel(ev, key); });
+    showAgg();
     return;
   }
 
