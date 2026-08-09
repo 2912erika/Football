@@ -611,12 +611,12 @@ const LEAGUES = {
   ligue1: { id:'4334',  tab:'Ligue 1',      name:'Ligue 1',        rounds:34, seasons:['2026-2027','2025-2026'] },
   nations:{ id:'4490',  tab:'Nations League', name:'UEFA Nations League', rounds:6, roundWord:'LƯỢT',
             seasons:['2026-2027','2024-2025'] },
-  cr7:    { id:'cr7', tab:'Ronaldo', name:'Ronaldo', mode:'focus', focusTeam:'Ronaldo',
-            // Lấy lịch theo GIẢI (eventsnextleague/pastleague, không bị giới hạn "sân nhà"
-            // như endpoint theo đội) rồi lọc ra đội cần. Mỗi nguồn chỉ tốn 2 request.
+  cr7:    { id:'cr7', tab:'Ronaldo', name:'Ronaldo', mode:'cr7', focusTeam:'Ronaldo',
+            // Lịch ghi cứng trong CR7_MATCHES; hai id giải dưới đây chỉ dùng để lấy
+            // tỉ số/giờ thật từ TheSportsDB và phủ lên lịch tĩnh.
             sources:[
-              { key:'country', id:'4490', label:'BỒ ĐÀO NHA', chip:'Bồ Đào Nha', team:'Portugal' },
-              { key:'club',    id:'4668', label:'AL-NASSR',   chip:'Al-Nassr',  team:'Al-Nassr' }
+              { key:'country', id:'4490', chip:'Bồ Đào Nha', team:'Portugal' },
+              { key:'club',    id:'4668', chip:'Al-Nassr',  team:'Al-Nassr' }
             ] }
 };
 
@@ -664,19 +664,19 @@ const ASEAN_MATCHES = [
   { d:'2026-07-31', t:'20:00', g:'A', h:'Việt Nam',    a:'Singapore',   hs:0, as:0, v:'Sân vận động quốc gia Mỹ Đình',  c:'Hà Nội, Việt Nam' },
   { d:'2026-08-01', t:'17:00', g:'B', h:'Lào',         a:'Philippines', hs:1, as:4, v:'New Laos National Stadium',      c:'Vientiane, Lào' },
   { d:'2026-08-01', t:'20:00', g:'B', h:'Thái Lan',    a:'Malaysia',    hs:2, as:0, v:'Rajamangala National Stadium',   c:'Bangkok, Thái Lan' },
-  { d:'2026-08-03', t:'17:30', g:'A', h:'Campuchia',   a:'Timor-Leste', v:'Morodok Techo National Stadium', c:'Phnom Penh, Campuchia' },
-  { d:'2026-08-03', t:'20:30', g:'A', h:'Indonesia',   a:'Việt Nam',    v:'Pakansari Stadium',              c:'Cibinong, Indonesia' },
-  { d:'2026-08-04', t:'17:00', g:'B', h:'Myanmar',     a:'Lào',         v:'Thuwunna Stadium',               c:'Yangon, Myanmar' },
-  { d:'2026-08-04', t:'20:00', g:'B', h:'Philippines', a:'Thái Lan',    v:'New Clark City Stadium',         c:'Capas, Philippines' },
-  { d:'2026-08-07', t:'20:00', g:'A', h:'Singapore',   a:'Indonesia',   v:'Jalan Besar Stadium',            c:'Singapore' },
-  { d:'2026-08-07', t:'20:00', g:'A', h:'Việt Nam',    a:'Campuchia',   v:'Sân vận động quốc gia Mỹ Đình',  c:'Hà Nội, Việt Nam' },
-  { d:'2026-08-08', t:'20:00', g:'B', h:'Malaysia',    a:'Philippines', v:'Kuala Lumpur Football Stadium',  c:'Kuala Lumpur, Malaysia' },
-  { d:'2026-08-08', t:'20:00', g:'B', h:'Thái Lan',    a:'Myanmar',     v:'Rajamangala National Stadium',   c:'Bangkok, Thái Lan' },
+  { d:'2026-08-03', t:'17:30', g:'A', h:'Campuchia',   a:'Timor-Leste', hs:3, as:0, v:'Morodok Techo National Stadium', c:'Phnom Penh, Campuchia' },
+  { d:'2026-08-03', t:'20:30', g:'A', h:'Indonesia',   a:'Việt Nam',    hs:0, as:3, v:'Pakansari Stadium',              c:'Cibinong, Indonesia' },
+  { d:'2026-08-04', t:'17:00', g:'B', h:'Myanmar',     a:'Lào',         hs:7, as:2, v:'Thuwunna Stadium',               c:'Yangon, Myanmar' },
+  { d:'2026-08-04', t:'20:00', g:'B', h:'Philippines', a:'Thái Lan',    hs:0, as:1, v:'New Clark City Stadium',         c:'Capas, Philippines' },
+  { d:'2026-08-07', t:'20:00', g:'A', h:'Singapore',   a:'Indonesia',   hs:1, as:1, v:'Jalan Besar Stadium',            c:'Singapore' },
+  { d:'2026-08-07', t:'20:00', g:'A', h:'Việt Nam',    a:'Campuchia',   hs:3, as:1, v:'Sân vận động quốc gia Mỹ Đình',  c:'Hà Nội, Việt Nam' },
+  { d:'2026-08-08', t:'20:00', g:'B', h:'Malaysia',    a:'Philippines', hs:1, as:0, v:'Kuala Lumpur Football Stadium',  c:'Kuala Lumpur, Malaysia' },
+  { d:'2026-08-08', t:'20:00', g:'B', h:'Thái Lan',    a:'Myanmar',     hs:2, as:0, v:'Rajamangala National Stadium',   c:'Bangkok, Thái Lan' },
 
-  { d:'2026-08-15', t:null, s:'BK lượt đi', h:'Nhì bảng A',      a:'Nhất bảng B',     v:'Chưa xác định', c:'' },
-  { d:'2026-08-16', t:null, s:'BK lượt đi', h:'Nhì bảng B',      a:'Nhất bảng A',     v:'Chưa xác định', c:'' },
-  { d:'2026-08-18', t:null, s:'BK lượt về', h:'Nhất bảng B',     a:'Nhì bảng A',      v:'Chưa xác định', c:'' },
-  { d:'2026-08-19', t:null, s:'BK lượt về', h:'Nhất bảng A',     a:'Nhì bảng B',      v:'Chưa xác định', c:'' },
+  { d:'2026-08-15', t:null, s:'BK lượt đi', h:'Singapore', a:'Thái Lan',  v:'Chưa xác định', c:'Singapore' },
+  { d:'2026-08-16', t:null, s:'BK lượt đi', h:'Malaysia',  a:'Việt Nam',  v:'Chưa xác định', c:'Malaysia' },
+  { d:'2026-08-18', t:null, s:'BK lượt về', h:'Thái Lan',  a:'Singapore', v:'Chưa xác định', c:'Thái Lan' },
+  { d:'2026-08-19', t:null, s:'BK lượt về', h:'Việt Nam',  a:'Malaysia',  v:'Sân vận động quốc gia Mỹ Đình', c:'Hà Nội, Việt Nam' },
   { d:'2026-08-22', t:null, s:'CK lượt đi', h:'Thắng bán kết 1', a:'Thắng bán kết 2', v:'Chưa xác định', c:'' },
   { d:'2026-08-26', t:null, s:'CK lượt về', h:'Thắng bán kết 2', a:'Thắng bán kết 1', v:'Chưa xác định', c:'' }
 ];
@@ -892,23 +892,11 @@ async function getNextEvent(key) {
     const want = norm(cfg.focusTeam);
     const upcoming = aseanEvents().filter(e => { const k = kickoff(e); return k && k.getTime() > now; });
     ev = upcoming.find(e => norm(e.strHomeTeam) === want || norm(e.strAwayTeam) === want) || upcoming[0] || null;
-  } else if (cfg.mode === 'focus') {
+  } else if (cfg.mode === 'cr7') {
     const now = Date.now();
-    const cands = [];
-    for (const src of cfg.sources) {
-      try {
-        const evs = await leagueWindow(src.id);
-        const want = norm(src.team);
-        for (const e of evs) {
-          if (norm(e.strHomeTeam).includes(want) || norm(e.strAwayTeam).includes(want)) {
-            const k = kickoff(e);
-            if (k && k.getTime() > now) cands.push(Object.assign({}, e, { _tag: src.label, _src: src.key }));
-          }
-        }
-      } catch (_) { /* bỏ qua nguồn lỗi */ }
-    }
-    cands.sort(byKick);
-    ev = cands[0] || null;
+    const upcoming = cr7Events().filter(e => { const k = kickoff(e); return k && k.getTime() > now; });
+    upcoming.sort(byKick);
+    ev = upcoming[0] || null;
   } else {
     const path = `/eventsnextleague.php?id=${cfg.id}`;
     try {
@@ -1000,11 +988,70 @@ function aseanEvents() {
 }
 
 /* ================================================================
+   LỊCH RONALDO (nhập cứng) — Al-Nassr + tuyển Bồ Đào Nha
+   Giờ đã quy về giờ Việt Nam. Nguồn: Goal.com (Al-Nassr, lịch sơ bộ),
+   UEFA (Bồ Đào Nha ở Nations League, giờ chính thức 20:45 CET).
+   ================================================================ */
+// Cờ + tên tiếng Anh (để đối chiếu tỉ số về từ TheSportsDB) cho các đội tuyển
+const CR7_ISO = { 'Bồ Đào Nha':'pt', 'Xứ Wales':'gb-wls', 'Na Uy':'no', 'Đan Mạch':'dk' };
+const CR7_EMOJI = { 'Bồ Đào Nha':'🇵🇹', 'Xứ Wales':'🏴', 'Na Uy':'🇳🇴', 'Đan Mạch':'🇩🇰' };
+Object.assign(FLAG, CR7_EMOJI);   // để flagEl có phương án dự phòng emoji cho các tuyển này
+const CR7_EN = {
+  'Bồ Đào Nha':'Portugal', 'Xứ Wales':'Wales', 'Na Uy':'Norway', 'Đan Mạch':'Denmark',
+  'Al-Nassr':'Al-Nassr', 'Al Fateh':'Al Fateh', 'Al Riyadh':'Al Riyadh', 'Al-Ettifaq':'Al-Ettifaq',
+  'Al-Taawoun':'Al-Taawoun', 'Al Ittihad':'Al Ittihad', 'Abha':'Abha', 'Al Diriyah':'Al Diriyah'
+};
+
+// d=ngày, t=giờ VN (null=chưa có), src=club|country, comp=nhãn giải, h/a=đội, hs/as=tỉ số nếu đã đá
+const CR7_MATCHES = [
+  // ---- Al-Nassr ----
+  { d:'2026-08-15', t:'21:00', src:'club', comp:'VĐQG Ả-RẬP · V1', h:'Al-Nassr',   a:'Al Fateh' },
+  { d:'2026-08-16', t:'17:00', src:'club', comp:'CÚP NHÀ VUA',      h:'Al Diriyah', a:'Al-Nassr' },
+  { d:'2026-08-21', t:'19:00', src:'club', comp:'VĐQG Ả-RẬP · V2', h:'Al Riyadh',  a:'Al-Nassr' },
+  { d:'2026-08-25', t:'21:00', src:'club', comp:'VĐQG Ả-RẬP · V3', h:'Al-Ettifaq', a:'Al-Nassr' },
+  { d:'2026-08-28', t:'21:00', src:'club', comp:'VĐQG Ả-RẬP · V4', h:'Al-Nassr',   a:'Al-Taawoun' },
+  { d:'2026-09-05', t:'21:00', src:'club', comp:'VĐQG Ả-RẬP · V5', h:'Al Ittihad', a:'Al-Nassr' },
+  { d:'2026-09-09', t:'21:00', src:'club', comp:'VĐQG Ả-RẬP · V6', h:'Al-Nassr',   a:'Abha' },
+  { d:'2026-09-17', t:'21:00', src:'club', comp:'VĐQG Ả-RẬP · V7', h:'Al-Nassr',   a:'Al Diriyah' },
+  // ---- Tuyển Bồ Đào Nha (Nations League) — giờ VN là rạng sáng hôm sau ----
+  { d:'2026-09-25', t:'01:45', src:'country', comp:'NATIONS LEAGUE', h:'Bồ Đào Nha', a:'Xứ Wales' },
+  { d:'2026-09-28', t:'01:45', src:'country', comp:'NATIONS LEAGUE', h:'Na Uy',      a:'Bồ Đào Nha' },
+  { d:'2026-10-02', t:'01:45', src:'country', comp:'NATIONS LEAGUE', h:'Đan Mạch',   a:'Bồ Đào Nha' },
+  { d:'2026-10-05', t:'01:45', src:'country', comp:'NATIONS LEAGUE', h:'Bồ Đào Nha', a:'Na Uy' },
+  { d:'2026-11-15', t:'02:45', src:'country', comp:'NATIONS LEAGUE', h:'Bồ Đào Nha', a:'Đan Mạch' },
+  { d:'2026-11-18', t:'02:45', src:'country', comp:'NATIONS LEAGUE', h:'Xứ Wales',   a:'Bồ Đào Nha' }
+];
+
+let _cr7Cache = null;
+function cr7Events() {
+  if (_cr7Cache) return _cr7Cache;
+  _cr7Cache = CR7_MATCHES.map((m, i) => ({
+    idEvent: 'cr7-' + i,
+    strHomeTeam: m.h, strAwayTeam: m.a,
+    strHomeTeamBadge: null, strAwayTeamBadge: null,
+    strTimestamp: m.t ? `${m.d}T${m.t}:00+07:00` : null,
+    dateEvent: m.d,
+    strTime: m.t ? m.t + ':00' : '00:00:00',
+    strVenue: null,
+    strStatus: (m.hs != null ? 'FT' : 'NS'),
+    intHomeScore: (m.hs != null ? m.hs : null),
+    intAwayScore: (m.as != null ? m.as : null),
+    strPostponed: 'no', strLeague: m.comp,
+    _vnLocal: true, _cr7: true, _src: m.src,
+    _tag: m.comp,
+    _timeLabel: m.t ? null : 'CHƯA CÓ',
+    _flagH: CR7_ISO[m.h] || null,
+    _flagA: CR7_ISO[m.a] || null
+  }));
+  return _cr7Cache;
+}
+
+/* ================================================================
    TỰ LÀM MỚI TỈ SỐ
    Khoá free của TheSportsDB KHÔNG có endpoint livescore (đó là API v2,
-   chỉ dành cho Premium). Nên ở đây ta hỏi lại chính vòng đang xem mỗi
-   phút và cập nhật tại chỗ — tỉ số về nhanh hay chậm phụ thuộc vào tốc
-   độ TheSportsDB cập nhật kho dữ liệu của họ.
+   chỉ dành cho Premium). Nên ở đây ta hỏi lại chính vòng/giải đang xem
+   mỗi phút và cập nhật tại chỗ — tỉ số về nhanh hay chậm phụ thuộc vào
+   tốc độ TheSportsDB cập nhật kho dữ liệu của họ.
    ================================================================ */
 const LIVE_EVERY  = 60000;         // 60 giây một lần
 const LIVE_WINDOW = 2.75 * 3600e3; // coi là đang đá trong 2h45 kể từ giờ bóng lăn
@@ -1014,7 +1061,7 @@ let liveTimer = null;
 
 /** Trận này có đang trong khung giờ thi đấu không? */
 function isLiveNow(ev) {
-  if (!ev._lg && !ev._asean && !ev._agg) return false;   // dữ liệu không có nguồn thì bỏ qua
+  if (!ev._lg && !ev._asean && !ev._agg && !ev._cr7) return false;   // dữ liệu không có nguồn thì bỏ qua
   const ko = kickoff(ev);
   if (!ko || !hasTime(ev)) return false;
   const k = statusOf(ev).k;
@@ -1057,9 +1104,24 @@ function applyLive(evs) {
     const el0 = row.querySelector('.m-status');
     if (el0 && el0.textContent !== st.t) { el0.textContent = st.t; el0.className = 'm-status ' + st.k; }
 
+    // Nếu có mốc giờ mới chính xác hơn (vd syncCR7 lấy từ TheSportsDB) thì sửa cả giờ
+    if (ev.strTimestamp) {
+      const ko = kickoff({ strTimestamp: ev.strTimestamp });
+      const tcell = row.querySelector('.m-time');
+      if (ko && tcell) {
+        const txt = fmtTime.format(ko);
+        if (tcell.classList.contains('tbd') || tcell.textContent !== txt) {
+          tcell.className = 'm-time'; tcell.textContent = txt;
+        }
+      }
+    }
+
     // cập nhật cả bản trong bộ nhớ để vòng sau biết trận đã kết thúc
     const mine = shownEvents.find(x => x.idEvent === ev.idEvent);
-    if (mine) { mine.intHomeScore = hs; mine.intAwayScore = as; mine.strStatus = ev.strStatus; }
+    if (mine) {
+      mine.intHomeScore = hs; mine.intAwayScore = as; mine.strStatus = ev.strStatus;
+      if (ev.strTimestamp) mine.strTimestamp = ev.strTimestamp;
+    }
   }
   return changed;
 }
@@ -1074,6 +1136,11 @@ async function refreshLive() {
   // Tab ASEAN đi đường riêng: lịch tĩnh, tỉ số hỏi theo ngày
   if (live.some(e => e._asean)) {
     try { n += await loadAseanScores(); } catch (_) { /* lần sau thử lại */ }
+  }
+
+  // Tab Ronaldo cũng lịch tĩnh: đối chiếu với leagueWindow
+  if (live.some(e => e._cr7)) {
+    try { n += await syncCR7(true); } catch (_) { /* lần sau thử lại */ }
   }
 
   // Gom theo vòng: mỗi vòng chỉ tốn đúng 1 request
@@ -1374,7 +1441,7 @@ function renderControls() {
       const b = el('button', 'chip', lab);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(state.filter === val));
-      b.onclick = () => { state.filter = val; showFocus(); };
+      b.onclick = () => { state.filter = val; showCR7(); };
       c.appendChild(b);
     }
     c.appendChild(el('span', 'ctrl-spacer'));
@@ -1383,8 +1450,8 @@ function renderControls() {
     rl.setAttribute('aria-label', 'Tải lại dữ liệu');
     rl.onclick = () => {
       for (const s of cfg.sources) roundCache.delete('win:' + s.id);
-      focusCache.delete(cfg.id); nextCache.delete(state.key);
-      showFocus();
+      nextCache.delete(state.key);
+      showCR7();
       getNextEvent(state.key).then(ev => renderNextPanel(ev, state.key));
     };
     c.appendChild(rl);
@@ -1619,6 +1686,77 @@ function showAsean() {
 }
 
 /* ================================================================
+   MÀN HÌNH — RONALDO (lịch tĩnh Al-Nassr + Bồ Đào Nha, phủ tỉ số thật)
+   ================================================================ */
+function showCR7() {
+  state.token++;
+  renderControls();
+  const box = $('#fixtures');
+  box.innerHTML = '';
+
+  let list = cr7Events();
+  if (state.filter === 'club' || state.filter === 'country') {
+    list = list.filter(e => e._src === state.filter);
+  }
+
+  const holder = el('div');
+  box.appendChild(holder);
+  renderMatches([...list].sort(byKick), ['Al-Nassr', 'Bồ Đào Nha'], holder);
+
+  const note = el('div', 'notice');
+  note.appendChild(el('b', null, 'Về lịch tab này'));
+  note.appendChild(el('div', null,
+    'Al-Nassr theo lịch sơ bộ của giải VĐQG Ả-Rập (giờ có thể xê dịch); tuyển Bồ Đào Nha đá Nations League, giờ VN là rạng sáng hôm sau. Tỉ số sẽ tự cập nhật khi trận diễn ra.'));
+  holder.appendChild(note);
+
+  // Phủ tỉ số + giờ thật từ TheSportsDB (chạy nền)
+  const tok = state.token;
+  syncCR7().catch(() => {}).then(() => {
+    if (state.token === tok && shownEvents.some(isLiveNow)) armLive();
+  });
+}
+
+/** Đối chiếu lịch tĩnh CR7 với dữ liệu thật (leagueWindow) để phủ tỉ số + giờ. */
+async function syncCR7(force) {
+  const byId = { club: '4668', country: '4490' };
+  const live = {};
+  for (const k of ['club', 'country']) {
+    try { live[k] = await leagueWindow(byId[k], force); } catch (_) { live[k] = []; }
+  }
+
+  const updates = [];
+  for (const ev of cr7Events()) {
+    const pool = live[ev._src] || [];
+    const H = norm(CR7_EN[ev.strHomeTeam] || ev.strHomeTeam);
+    const A = norm(CR7_EN[ev.strAwayTeam] || ev.strAwayTeam);
+    const base = ev.dateEvent;
+    // khớp theo cặp đội + ngày lệch tối đa 1 (do giờ VN có thể sang ngày hôm sau)
+    const hit = pool.find(e => {
+      const eh = norm(e.strHomeTeam), ea = norm(e.strAwayTeam);
+      const pair = (eh.includes(H) || H.includes(eh)) && (ea.includes(A) || A.includes(ea));
+      if (!pair) return false;
+      const dd = Math.abs((new Date(base) - new Date(e.dateEvent)) / 86400000);
+      return dd <= 1.5;
+    });
+    if (!hit) continue;
+    updates.push({
+      idEvent: ev.idEvent,
+      intHomeScore: hit.intHomeScore, intAwayScore: hit.intAwayScore,
+      strStatus: hit.strStatus, strPostponed: hit.strPostponed,
+      strTimestamp: hit.strTimestamp
+    });
+    // vá luôn vào bản tĩnh trong bộ nhớ để lần sau biết
+    const mine = _cr7Cache.find(x => x.idEvent === ev.idEvent);
+    if (mine) {
+      mine.intHomeScore = hit.intHomeScore; mine.intAwayScore = hit.intAwayScore;
+      mine.strStatus = hit.strStatus;
+      if (hit.strTimestamp) { mine.strTimestamp = hit.strTimestamp; mine._timeLabel = null; }
+    }
+  }
+  return applyLive(updates);
+}
+
+/* ================================================================
    MÀN HÌNH — GIẢI CLB
    ================================================================ */
 async function showRound() {
@@ -1779,6 +1917,12 @@ async function selectLeague(key) {
   if (cfg.mode === 'static') {
     renderNextPanel(await getNextEvent(key), key);
     showAsean();
+    return;
+  }
+
+  if (cfg.mode === 'cr7') {
+    renderNextPanel(await getNextEvent(key), key);
+    showCR7();
     return;
   }
 
